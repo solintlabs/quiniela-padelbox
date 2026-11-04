@@ -18,6 +18,7 @@ export async function GET(): Promise<Response> {
     buildMobileConfig({
       siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.quinielabox.com',
       upgradeFlag: process.env.MOBILE_UPGRADE_ENABLED,
+      iapFlag: process.env.MOBILE_IAP_ENABLED,
     }),
   );
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildMobileConfig } from '@/lib/saas/mobileConfig';
 import { PLANS } from '@/lib/saas/plans';
+import { IAP_PRODUCTS } from '@/lib/saas/iap';
 
 const SITE = 'https://www.quinielabox.com';
 
@@ -32,6 +33,24 @@ describe('buildMobileConfig', () => {
     const config = buildMobileConfig({ siteUrl: `${SITE}/`, upgradeFlag: undefined });
     expect(config.upgrade.urlTemplate).toBe(`${SITE}/saas/{slug}/panel`);
     expect(config.inscriptionUrlTemplate).toBe(`${SITE}/saas/{slug}/inscripcion`);
+  });
+
+  it('cada tarjeta Pro lleva su producto de tienda; FREE y CUSTOM no', () => {
+    const config = buildMobileConfig({ siteUrl: SITE, upgradeFlag: undefined });
+    const byId = Object.fromEntries(config.displayPlans.map((p) => [p.id, p.iapProductId]));
+    expect(byId).toEqual({
+      FREE: null,
+      PRO_SEASON: IAP_PRODUCTS.season,
+      PRO_MONTHLY: IAP_PRODUCTS.monthly,
+      CUSTOM: null,
+    });
+    expect(config.iap.products).toEqual({ season: IAP_PRODUCTS.season, monthly: IAP_PRODUCTS.monthly });
+  });
+
+  it('la compra integrada está encendida por defecto y solo "false" la apaga', () => {
+    expect(buildMobileConfig({ siteUrl: SITE, upgradeFlag: undefined }).iap.enabled).toBe(true);
+    expect(buildMobileConfig({ siteUrl: SITE, upgradeFlag: undefined, iapFlag: 'true' }).iap.enabled).toBe(true);
+    expect(buildMobileConfig({ siteUrl: SITE, upgradeFlag: undefined, iapFlag: 'false' }).iap.enabled).toBe(false);
   });
 
   it('todo el shape sobrevive a JSON.stringify sin perder información', () => {

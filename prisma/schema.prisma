@@ -188,6 +188,13 @@ model Tenant {
   // Pro comprado por TEMPORADA (pago único): hasta cuándo dura. Null = plan
   // mensual por suscripción o sin Pro. Un cron lo baja a FREE al vencer.
   proUntil        DateTime?
+  // Pro comprado DENTRO de la app (App Store / Google Play vía RevenueCat).
+  // iapAppUserId = id del User dueño en RevenueCat; iapProductId = el producto
+  // de tienda activo (solo la suscripción mensual: la temporada es un pago
+  // único y vive en proUntil). Los webhooks de renovación/caducidad buscan el
+  // tenant por este par.
+  iapAppUserId    String?
+  iapProductId    String?
   // Idioma por defecto del comercio. El usuario puede sobreescribirlo;
   // prioridad final: usuario > tenant > dispositivo (Fase 6).
   defaultLocale   String       @default("es")
@@ -196,9 +203,32 @@ model Tenant {
 
   memberships  SaasMembership[]
   competitions SaasCompetition[]
+  iapPurchases SaasIapPurchase[]
 
   @@index([status])
   @@index([slug])
+  @@index([iapAppUserId, iapProductId])
+}
+
+// Compra integrada (IAP) ya aplicada a un tenant. La fila existe para que una
+// misma transacción de Apple/Google no pueda activar Pro dos veces (ni en dos
+// quinielas): transactionId es único. Para la suscripción mensual el id es
+// sintético (`<appUserId>:<productId>`) porque una suscripción solo puede
+// sostener UNA quiniela.
+model SaasIapPurchase {
+  id            String   @id @default(cuid())
+  tenantId      String
+  userId        String   // User.id del comprador (sin relation, como SaasMembership)
+  store         String   // APP_STORE | PLAY_STORE | ...
+  productId     String   // qb_pro_season | qb_pro_monthly
+  transactionId String   @unique
+  sandbox       Boolean  @default(false)
+  purchasedAt   DateTime
+  createdAt     DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
 }
 
 // Lead capture: quien rellena "quiero mi quiniela" sin completar onboarding.

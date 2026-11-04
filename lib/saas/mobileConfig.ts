@@ -1,4 +1,5 @@
 import { PLANS, type PlanLimits } from '@/lib/saas/plans';
+import { IAP_PRODUCTS } from '@/lib/saas/iap';
 import type { TenantPlan } from '@prisma/client';
 
 /**
@@ -45,6 +46,8 @@ export interface MobileDisplayPlan {
   recommended: boolean;
   /** Puede abrir el checkout (los Pro). */
   upgradable: boolean;
+  /** Producto de App Store / Google Play que compra este plan (desde 2026-11-03). */
+  iapProductId: string | null;
 }
 
 export interface MobileConfig {
@@ -55,6 +58,15 @@ export interface MobileConfig {
     enabled: boolean;
     /** Panel del organizador, donde vive el botón de checkout. */
     urlTemplate: string;
+  };
+  /**
+   * Compra integrada (desde 2026-11-03). Si `enabled` es false la app vuelve
+   * al link web de `upgrade`: es el kill switch si RevenueCat o las tiendas
+   * dan problemas, sin build nuevo.
+   */
+  iap: {
+    enabled: boolean;
+    products: { season: string; monthly: string };
   };
   /** Página pública con la cuota y los métodos de pago del bote. */
   inscriptionUrlTemplate: string;
@@ -95,6 +107,8 @@ export function buildMobileConfig(options: {
   siteUrl: string;
   /** Valor crudo de MOBILE_UPGRADE_ENABLED. Solo "false" apaga el botón. */
   upgradeFlag: string | undefined;
+  /** Valor crudo de MOBILE_IAP_ENABLED. Solo "false" apaga la compra integrada. */
+  iapFlag?: string | undefined;
 }): MobileConfig {
   const site = options.siteUrl.replace(/\/+$/, '');
   const season = PLANS.PRO.season;
@@ -122,6 +136,7 @@ export function buildMobileConfig(options: {
         features: features(PLANS.FREE.limits),
         recommended: false,
         upgradable: false,
+        iapProductId: null,
       },
       ...(season
         ? [
@@ -135,6 +150,7 @@ export function buildMobileConfig(options: {
               features: features(PLANS.PRO.limits),
               recommended: true,
               upgradable: true,
+              iapProductId: IAP_PRODUCTS.season,
             },
           ]
         : []),
@@ -148,6 +164,7 @@ export function buildMobileConfig(options: {
         features: features(PLANS.PRO.limits),
         recommended: false,
         upgradable: true,
+        iapProductId: IAP_PRODUCTS.monthly,
       },
       {
         id: 'CUSTOM',
@@ -159,11 +176,16 @@ export function buildMobileConfig(options: {
         features: features(PLANS.CUSTOM.limits),
         recommended: false,
         upgradable: false,
+        iapProductId: null,
       },
     ],
     upgrade: {
       enabled: options.upgradeFlag !== 'false',
       urlTemplate: `${site}/saas/{slug}/panel`,
+    },
+    iap: {
+      enabled: options.iapFlag !== 'false',
+      products: { season: IAP_PRODUCTS.season, monthly: IAP_PRODUCTS.monthly },
     },
     inscriptionUrlTemplate: `${site}/saas/{slug}/inscripcion`,
   };
