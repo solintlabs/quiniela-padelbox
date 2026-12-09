@@ -61,7 +61,7 @@ export function buildMagicLinkEmail({ url, origin }: MagicLinkParams) {
 <body style="margin:0;padding:0;background:${PALETTE.bg};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:${PALETTE.ink};">
   <!-- preheader (texto oculto que se muestra en el inbox preview) -->
   <div style="display:none;font-size:1px;color:${PALETTE.bg};line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
-    Tu enlace para entrar a la quiniela del Mundial. Caduca en 24 h.
+    Tu enlace para entrar a QuinielaBOX. Caduca en 24 h.
   </div>
 
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${PALETTE.bg};padding:32px 16px;">
