@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CookiePrefsLink } from '@/components/CookiePrefsLink';
 
 interface FooterProps {
   /** Si la página es dark (login), usa estilo más sutil. */
@@ -33,6 +34,7 @@ export function Footer({ variant = 'app' }: FooterProps) {
         <Link href="/terms" className="hover:text-ink underline-offset-4 hover:underline">
           Términos
         </Link>
+        <CookiePrefsLink className="hover:text-ink underline-offset-4 hover:underline" />
       </div>
       <p className="text-xs text-muted">
         Desarrollado por{' '}

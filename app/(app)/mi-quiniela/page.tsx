@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
-import { auth } from '@/lib/auth';
+import { requireUser } from '@/lib/permissions';
 import { computeRanking } from '@/lib/ranking';
 import { PodioHero } from '@/components/PodioHero';
 import { Countdown } from '@/components/Countdown';
@@ -14,8 +14,8 @@ export const metadata = { title: 'Inicio · Quiniela PADELBOX' };
 export const dynamic = 'force-dynamic';
 
 export default async function DashboardPage() {
-  const session = await auth();
-  const userId = session!.user.id;
+  const sessionUser = await requireUser();
+  const userId = sessionUser.id;
 
   const [ranking, nextMatch, groupStats, me_user, rules] = await Promise.all([
     computeRanking(),

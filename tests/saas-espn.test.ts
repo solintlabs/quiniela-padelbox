@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   toEspnDate,
   monthlyRanges,
+  daysInRange,
+  calendarDaysInRange,
   mapEspnStatus,
   normalizeEvent,
   teamsFromFixtures,
@@ -221,5 +223,44 @@ describe('filterLeagues', () => {
 
   it('una búsqueda vacía devuelve todo', () => {
     expect(filterLeagues(leagues, '   ')).toHaveLength(3);
+  });
+});
+
+describe('daysInRange', () => {
+  it('incluye ambos extremos y cruza meses', () => {
+    expect(daysInRange('20261230', '20270102')).toEqual([
+      '20261230',
+      '20261231',
+      '20270101',
+      '20270102',
+    ]);
+  });
+
+  it('un solo día', () => {
+    expect(daysInRange('20261209', '20261209')).toEqual(['20261209']);
+  });
+});
+
+describe('calendarDaysInRange', () => {
+  const calendar = [
+    '2026-12-02T08:00Z',
+    '2026-12-06T08:00Z',
+    '2026-12-07T08:00Z',
+    '2026-12-21T08:00Z',
+    '2027-01-02T08:00Z',
+  ];
+
+  it('se queda con los días con partido dentro del tramo', () => {
+    expect(calendarDaysInRange(calendar, '20261206', '20261231')).toEqual([
+      '20261206',
+      '20261207',
+      '20261221',
+    ]);
+  });
+
+  it('ignora entradas que no son fechas', () => {
+    expect(calendarDaysInRange(['basura', '2027-01-02T08:00Z'], '20270101', '20270131')).toEqual([
+      '20270102',
+    ]);
   });
 });

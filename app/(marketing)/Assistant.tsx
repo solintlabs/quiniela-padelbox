@@ -8,7 +8,7 @@ interface Turn {
 }
 
 const FAQ: Array<{ q: string; a: string }> = [
-  { q: '¿Cuánto cuesta?', a: 'Empezar es <b>gratis</b>, con jugadores ilimitados. Si tu comunidad necesita algo a medida, lo vemos juntos.' },
+  { q: '¿Cuánto cuesta?', a: 'Empezar es <b>gratis</b>, hasta 15 jugadores. Para más jugadores y sin anuncios está el plan Pro, y si tu comunidad necesita algo a medida, lo vemos juntos.' },
   { q: '¿Cómo invito a mi gente?', a: 'Compartes un <b>enlace por WhatsApp</b>. Quien entra queda anotado en tu tabla, sin instalar nada para probar.' },
   { q: '¿Puedo poner mis reglas?', a: 'Sí. Tú decides <b>cuánto vale cada acierto</b> y qué premios hay. Se ajusta desde tu panel y se aplica al instante.' },
   { q: '¿Qué competencias hay?', a: 'Un catálogo de <b>221 competencias</b> —del Mundial a las grandes ligas— con resultados en vivo. O creas la tuya a mano.' },

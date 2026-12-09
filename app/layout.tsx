@@ -21,48 +21,47 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.quinielabox.com
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Quiniela Mundial 2026 · PADELBOX × DELISH',
+    default: 'QuinielaBOX · La aplicación para quinielas de fútbol',
     template: '%s · QuinielaBOX',
   },
   description:
-    'La quiniela privada del Mundial 2026 para socios y amigos del club PADELBOX. Pronostica marcadores, gana premios semanales y pelea por el podio. Por QuinielaBOX.',
+    'Crea la quiniela de fútbol de tu grupo, club o empresa en minutos: resultados y puntos automáticos, ranking en vivo y app para iOS y Android. Gratis para empezar.',
   applicationName: 'QuinielaBOX',
   keywords: [
-    'quiniela mundial 2026',
-    'quiniela futbol',
-    'quiniela padelbox',
-    'pronosticos mundial 2026',
-    'quiniela privada club',
+    'quiniela de fútbol',
+    'crear quiniela',
+    'app de quinielas',
+    'quiniela entre amigos',
+    'prode',
+    'penca',
+    'polla futbolera',
     'quinielabox',
   ],
   authors: [{ name: 'Solintlabs', url: 'https://solint.cloud' }],
   creator: 'Solintlabs',
   publisher: 'Solintlabs',
-  alternates: {
-    canonical: '/',
-  },
   openGraph: {
     type: 'website',
     locale: 'es_ES',
     url: siteUrl,
     siteName: 'QuinielaBOX',
-    title: 'Quiniela Mundial 2026 · PADELBOX × DELISH',
+    title: 'QuinielaBOX · La aplicación para quinielas de fútbol',
     description:
-      'La quiniela privada del Mundial 2026 para socios y amigos de PADELBOX. Premios semanales, ranking en vivo y app móvil iOS + Android.',
+      'Crea la quiniela de tu grupo en minutos: resultados automáticos, ranking en vivo y app para iOS y Android. Gratis para empezar.',
     images: [
       {
         url: '/opengraph-image',
         width: 1200,
         height: 630,
-        alt: 'QuinielaBOX — Quiniela del Mundial 2026 PADELBOX × DELISH',
+        alt: 'QuinielaBOX — Crea la quiniela de tu club, peña o grupo',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Quiniela Mundial 2026 · PADELBOX × DELISH',
+    title: 'QuinielaBOX · La aplicación para quinielas de fútbol',
     description:
-      'Pronostica los partidos del Mundial 2026, escala el ranking y gana premios cada semana. App iOS + Android.',
+      'Crea la quiniela de tu grupo en minutos. Resultados automáticos, ranking en vivo, iOS y Android.',
     images: ['/opengraph-image'],
   },
   robots: {
@@ -77,8 +76,12 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
-    apple: [{ url: '/icon.svg' }],
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '48x48' },
+    ],
+    // iOS no usa SVG para el icono de la pantalla de inicio.
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   category: 'sports',
   formatDetection: {
@@ -152,6 +155,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
           {children}
         </ThemeProvider>
+        {/* Vercel Web Analytics: visitas y páginas sin cookies ni datos
+            personales, así que no necesita consentimiento. Se activa en
+            Vercel → proyecto → Analytics; sin eso el script responde 404 y no
+            hace nada. Va como script y no como paquete npm para no tocar el
+            árbol de dependencias. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: 'window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};',
+          }}
+        />
+        <script defer src="/_vercel/insights/script.js" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrganization) }}

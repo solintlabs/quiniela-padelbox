@@ -1,15 +1,15 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
-import { auth } from '@/lib/auth';
+import { requireUser } from '@/lib/permissions';
 import { formatDateTime, STAGE_LABEL } from '@/lib/format';
 import { UserPredictionsList, type PredRow } from '@/components/UserPredictionsList';
 
 export const dynamic = 'force-dynamic';
 
 export default async function UserProfilePage({ params }: { params: { id: string } }) {
-  const session = await auth();
-  const meId = session!.user.id;
+  const sessionUser = await requireUser();
+  const meId = sessionUser.id;
   const isMe = params.id === meId;
 
   const target = await prisma.user.findUnique({
