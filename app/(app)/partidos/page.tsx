@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
-import { auth } from '@/lib/auth';
+import { requireUser } from '@/lib/permissions';
 import { PartidosClient } from '@/components/PartidosClient';
 import type { InlineMatch } from '@/components/InlinePredictionRow';
 import { PdfExportButton } from '@/app/(app)/cuadro/PdfExportButton';
@@ -20,9 +20,9 @@ export default async function PartidosPage({
 }: {
   searchParams: { tab?: string };
 }) {
-  const session = await auth();
-  const userId = session!.user.id;
-  const hasPaid = session!.user.hasPaid;
+  const sessionUser = await requireUser();
+  const userId = sessionUser.id;
+  const hasPaid = sessionUser.hasPaid;
   const tab: Tab = searchParams.tab === 'liga' ? 'liga' : 'mundial';
 
   const [mundialCount, ligaCount, me, rules] = await Promise.all([

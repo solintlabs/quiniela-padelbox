@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { auth } from '@/lib/auth';
+import { requireUser } from '@/lib/permissions';
 import { formatDateTime, STAGE_LABEL } from '@/lib/format';
 
 export const metadata = { title: 'Cuadro de eliminatorias · Quiniela PADELBOX' };
@@ -51,8 +51,8 @@ function advancingSide(
  * pronóstico en cada partido cerrado. Para "ir viendo cómo va quedando".
  */
 export default async function BracketPage() {
-  const session = await auth();
-  const userId = session!.user.id;
+  const sessionUser = await requireUser();
+  const userId = sessionUser.id;
 
   const matches = await prisma.match.findMany({
     where: { excludeFromScoring: false, stage: { in: [...KNOCKOUT_STAGES] } },
