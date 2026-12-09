@@ -67,7 +67,7 @@ export function buildLoginCodeEmail({ code, origin }: LoginCodeParams) {
           <tr>
             <td align="center" style="padding:0 32px;">
               <p style="margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:${PALETTE.muted};">
-                Quiniela Mundial 2026
+                Tu quiniela
               </p>
               <h1 style="margin:0 0 16px;font-size:24px;line-height:1.15;font-weight:900;letter-spacing:-0.02em;color:${PALETTE.ink};">
                 Tu código de acceso
