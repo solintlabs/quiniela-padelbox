@@ -2,18 +2,23 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { rateLimit, tooManyRequests } from '@/lib/ratelimit';
+import { isLikelyBot } from '@/lib/antispam';
 
 export const dynamic = 'force-dynamic';
 
 const schema = z.object({
-  email: z.string().email(),
-  name: z.string().trim().min(1).max(60).optional(),
+  email: z.string().trim().email('Revisa el email: no parece válido.').max(254),
+  name: z.string().trim().min(1, 'Escribe tu nombre.').max(60, 'El nombre es demasiado largo.').optional(),
   clubName: z.string().trim().min(1).max(80).optional(),
   phone: z.string().trim().max(20).optional(),
   expectedSize: z.number().int().positive().max(100000).optional(),
   source: z.string().trim().max(40).optional(),
   notes: z.string().trim().max(500).optional(),
+  // Antispam (ver isLikelyBot).
+  website: z.string().max(200).optional(),
+  elapsedMs: z.number().optional(),
 });
+
 
 /**
  * POST /api/leads — captura de interés "quiero mi quiniela".
@@ -29,7 +34,16 @@ export async function POST(req: Request) {
 
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 });
+    const first = parsed.error.issues[0]?.message;
+    return NextResponse.json(
+      { error: first && !first.startsWith('Expected') && !first.startsWith('Required') ? first : 'Datos inválidos' },
+      { status: 400 },
+    );
+  }
+
+  // A un bot se le contesta como si todo fuera bien: así no aprende a evitarlo.
+  if (isLikelyBot(parsed.data)) {
+    return NextResponse.json({ ok: true });
   }
 
   const email = parsed.data.email.toLowerCase();
@@ -39,7 +53,7 @@ export async function POST(req: Request) {
     'unknown';
 
   // Rate limits generosos — leads son user input bajo volumen y testing puede
-  // dispararlos. Anti-spam real con honeypot/OTP iria en otra capa.
+  // dispararlos. El honeypot y el tiempo mínimo (lib/antispam.ts) paran a los bots.
   const rlEmail = await rateLimit(`lead:email:${email}`, 10, 3600);
   if (!rlEmail.allowed) return tooManyRequests(rlEmail.resetAt);
   const rlIp = await rateLimit(`lead:ip:${ip}`, 30, 3600);

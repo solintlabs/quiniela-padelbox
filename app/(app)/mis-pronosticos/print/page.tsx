@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { auth } from '@/lib/auth';
+import { requireUser } from '@/lib/permissions';
 import { formatDateTime, STAGE_LABEL } from '@/lib/format';
 import { PrintControls } from './PrintControls';
 
@@ -7,8 +7,8 @@ export const metadata = { title: 'Mis pronósticos · Quiniela PADELBOX' };
 export const dynamic = 'force-dynamic';
 
 export default async function MyPredictionsPrintPage() {
-  const session = await auth();
-  const userId = session!.user.id;
+  const sessionUser = await requireUser();
+  const userId = sessionUser.id;
 
   const [user, predictions] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId } }),

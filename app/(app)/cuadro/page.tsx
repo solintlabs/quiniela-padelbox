@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { auth } from '@/lib/auth';
+import { requireUser } from '@/lib/permissions';
 import { prisma } from '@/lib/db';
 import { computeGroupStandings, type TeamStanding } from '@/lib/groupStandings';
 import { PdfExportButton } from './PdfExportButton';
@@ -23,8 +23,8 @@ const POS_BORDER: Record<number, string> = {
 };
 
 export default async function CuadroPage() {
-  const session = await auth();
-  const userId = session!.user.id;
+  const sessionUser = await requireUser();
+  const userId = sessionUser.id;
 
   const [matches, me] = await Promise.all([
     prisma.match.findMany({

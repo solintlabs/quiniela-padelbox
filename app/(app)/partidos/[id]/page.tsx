@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
-import { auth } from '@/lib/auth';
+import { requireUser } from '@/lib/permissions';
 import { PredictionForm } from '@/components/PredictionForm';
 import { Countdown } from '@/components/Countdown';
 import { MatchPredictionsList, type PredItem } from '@/components/MatchPredictionsList';
@@ -10,9 +10,9 @@ import { formatDateTime, STAGE_LABEL } from '@/lib/format';
 export const dynamic = 'force-dynamic';
 
 export default async function MatchDetailPage({ params }: { params: { id: string } }) {
-  const session = await auth();
-  const userId = session!.user.id;
-  const hasPaid = session!.user.hasPaid;
+  const sessionUser = await requireUser();
+  const userId = sessionUser.id;
+  const hasPaid = sessionUser.hasPaid;
 
   const match = await prisma.match.findUnique({
     where: { id: params.id },

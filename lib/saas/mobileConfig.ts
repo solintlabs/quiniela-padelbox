@@ -80,7 +80,7 @@ function features(limits: PlanLimits): string[] {
   const comps =
     limits.maxCompetitions === Number.POSITIVE_INFINITY
       ? 'Competiciones ilimitadas'
-      : `${limits.maxCompetitions} competición${limits.maxCompetitions === 1 ? '' : 'es'} a la vez`;
+      : `${limits.maxCompetitions} ${limits.maxCompetitions === 1 ? 'competición' : 'competiciones'} a la vez`;
   return [
     players,
     comps,

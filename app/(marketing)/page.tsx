@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { CookiePrefsLink } from '@/components/CookiePrefsLink';
 import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import './landing.css';
@@ -279,7 +280,7 @@ export default async function LandingPage() {
             <h1 className="rise">El fútbol<br />se vive mejor<em>en quiniela</em></h1>
             <p className="lede rise">
               Pronostica los partidos, compite con tu gente y sube en la tabla jornada a jornada.
-              Del Mundial a tu liga de siempre, gratis y sin límite de jugadores.
+              Del Mundial a tu liga de siempre, y gratis para empezar.
             </p>
             <p className="hero__syn rise">
               Le dicen quiniela, prode, penca, polla o porra — da igual cómo la llames en tu país.
@@ -300,7 +301,7 @@ export default async function LandingPage() {
               <Stores />
             </div>
             <div className="rating rise">
-              <Stars /> 4,8 en las tiendas · jugadores ilimitados · gratis
+              <Stars /> 4,8 en las tiendas · gratis hasta 15 jugadores
             </div>
             <p className="hero__enter rise">
               ¿Ya tienes cuenta? <Link href="/login">Entra a tu quiniela →</Link>
@@ -563,6 +564,7 @@ export default async function LandingPage() {
           <Link href="/acerca">Acerca de</Link>
           <Link href="/privacy">Política de Privacidad</Link>
           <Link href="/terms">Términos de Uso</Link>
+          <CookiePrefsLink />
           <Link href="/soporte">Soporte</Link>
           <Link href="/account/delete">Eliminar cuenta</Link>
         </div>

@@ -321,9 +321,84 @@ function parseScore(raw: string | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** Puro: todos los días "YYYYMMDD" entre dos fechas "YYYYMMDD", ambos incluidos. */
+export function daysInRange(start: string, end: string): string[] {
+  const parse = (d: string) =>
+    new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(4, 6)) - 1, Number(d.slice(6, 8))));
+  const days: string[] = [];
+  const last = parse(end).getTime();
+  for (let c = parse(start); c.getTime() <= last; c = new Date(c.getTime() + 86_400_000)) {
+    days.push(toEspnDate(c));
+  }
+  return days;
+}
+
+/**
+ * Puro: de los días con partido del calendario de ESPN ("2026-12-09T08:00Z"),
+ * los que caen dentro del tramo. ESPN indexa `dates=YYYYMMDD` por la parte de
+ * fecha de esas entradas, así que basta con recortar el string.
+ */
+export function calendarDaysInRange(calendar: string[], start: string, end: string): string[] {
+  const days = new Set<string>();
+  for (const entry of calendar) {
+    const day = entry.slice(0, 10).replace(/-/g, '');
+    if (/^\d{8}$/.test(day) && day >= start && day <= end) days.add(day);
+  }
+  return [...days].sort();
+}
+
+interface CalendarResponse {
+  leagues?: Array<{ calendarType?: string; calendarIsWhitelist?: boolean; calendar?: unknown[] }>;
+}
+
+/**
+ * Días con partido de la temporada actual de una liga (sale del scoreboard
+ * sin `dates`). null si ESPN no da un calendario por días utilizable: en ese
+ * caso el llamador prueba día a día.
+ */
+async function fetchLeagueCalendar(slug: string): Promise<string[] | null> {
+  try {
+    const json = await getJson<CalendarResponse>(
+      `${SITE}/sports/soccer/${encodeURIComponent(slug)}/scoreboard`,
+      60 * 60,
+    );
+    const league = json.leagues?.[0];
+    if (!league || league.calendarType !== 'day' || !league.calendarIsWhitelist) return null;
+    const entries = (league.calendar ?? []).filter((e): e is string => typeof e === 'string');
+    return entries.length > 0 ? entries : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Ejecuta `fn` sobre `items` con como mucho `limit` llamadas a la vez. */
+async function settledInBatches<T, R>(
+  items: T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<PromiseSettledResult<R>[]> {
+  const out: PromiseSettledResult<R>[] = [];
+  for (let i = 0; i < items.length; i += limit) {
+    out.push(...(await Promise.allSettled(items.slice(i, i + limit).map(fn))));
+  }
+  return out;
+}
+
+const DAY_FETCH_CONCURRENCY = 6;
+
+function scoreboardUrl(slug: string, dates: string): string {
+  return `${SITE}/sports/soccer/${encodeURIComponent(slug)}/scoreboard?dates=${dates}`;
+}
+
 /**
  * Partidos de una liga entre dos fechas. Trocea en tramos mensuales, tolera
  * que algún tramo falle (ESPN caído) y deduplica por id de evento.
+ *
+ * Desde septiembre de 2026 ESPN responde 400 ("Failed to get events
+ * endpoint") a los rangos `dates=AAAAMMDD-AAAAMMDD` de las ligas de club,
+ * mientras que un día suelto sigue funcionando. Cuando un tramo falla, se
+ * piden por separado los días con partido de ese tramo (según el calendario
+ * de la liga) o, si no hay calendario, cada día del tramo.
  *
  * Devuelve también `partial` para que el llamador sepa que la foto está
  * incompleta y no marque la competición como sincronizada del todo.
@@ -337,30 +412,45 @@ export async function fetchFixtures(
   if (ranges.length === 0) return { fixtures: [], partial: false };
 
   const results = await Promise.allSettled(
-    ranges.map((r) =>
-      getJson<ScoreboardResponse>(
-        `${SITE}/sports/soccer/${encodeURIComponent(slug)}/scoreboard?dates=${r.start}-${r.end}`,
-        60,
-      ),
-    ),
+    ranges.map((r) => getJson<ScoreboardResponse>(scoreboardUrl(slug, `${r.start}-${r.end}`), 60)),
   );
 
   const byId = new Map<string, EspnFixture>();
   let partial = false;
+  const addEvents = (events: EspnEvent[]) => {
+    for (const event of events) {
+      const fixture = normalizeEvent(event);
+      if (fixture) byId.set(fixture.externalId, fixture);
+    }
+  };
 
-  for (const result of results) {
+  const failedRanges: Array<{ start: string; end: string }> = [];
+  results.forEach((result, i) => {
     if (result.status !== 'fulfilled') {
-      partial = true;
-      console.error('[saas/espn] tramo fallido:', result.reason);
-      continue;
+      failedRanges.push(ranges[i]);
+      return;
     }
     const events = result.value.events ?? [];
     // Si un tramo viene justo en el tope, ESPN probablemente truncó.
     if (events.length >= ESPN_EVENT_LIMIT) partial = true;
+    addEvents(events);
+  });
 
-    for (const event of events) {
-      const fixture = normalizeEvent(event);
-      if (fixture) byId.set(fixture.externalId, fixture);
+  if (failedRanges.length > 0) {
+    const calendar = await fetchLeagueCalendar(slug);
+    const days = failedRanges.flatMap((r) =>
+      calendar ? calendarDaysInRange(calendar, r.start, r.end) : daysInRange(r.start, r.end),
+    );
+    const dayResults = await settledInBatches(days, DAY_FETCH_CONCURRENCY, (day) =>
+      getJson<ScoreboardResponse>(scoreboardUrl(slug, day), 60),
+    );
+    for (const result of dayResults) {
+      if (result.status !== 'fulfilled') {
+        partial = true;
+        console.error('[saas/espn] día fallido:', result.reason);
+        continue;
+      }
+      addEvents(result.value.events ?? []);
     }
   }
 

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CookiePrefsLink } from '@/components/CookiePrefsLink';
 import { AppStoreBadges } from '@/components/AppStoreBadges';
 
 /**
@@ -22,6 +23,7 @@ export function SaasLegalFooter() {
         <Link href="/privacy" className="hover:text-ink underline-offset-4 hover:underline">
           Privacidad
         </Link>
+        <CookiePrefsLink className="hover:text-ink underline-offset-4 hover:underline" />
         <Link href="/soporte" className="hover:text-ink underline-offset-4 hover:underline">
           Soporte
         </Link>
