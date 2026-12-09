@@ -11,17 +11,14 @@ tiendas/RevenueCat/Vercel y desplegar. Tests: 208/208 en verde.
 | App iOS / Android | RevenueCat → `qb_pro_season` (consumible) y `qb_pro_monthly` (suscripción) | ⏳ código listo (web `f60e197`, app `066d205` v1.4.0), sin configurar ni desplegar |
 | Bote / inscripción de jugadores | Fuera de la app, página pública `/saas/[slug]/inscripcion` | ✅ (no es ingreso de QuinielaBOX) |
 
-## 1. Web: desplegar la compra integrada (servidor)
+## 1. Web: compra integrada (servidor)
 
-Producción va en `8c55a1f`; `f60e197` (RevenueCat) solo existe como preview.
-
-- **No promover la preview**: se construyó con `VERCEL_ENV=preview`, que se
-  salta `prisma migrate deploy`; el código nuevo leería `Tenant.iapAppUserId`
-  sin la columna y rompería. Hay que hacer un **deploy de producción nuevo**
-  (`vercel deploy --prod` desde `feat/saas`), que aplica la migración additiva
-  `20261103_saas_iap`.
-- Es seguro desplegarlo antes de tener RevenueCat: sin `REVENUECAT_SECRET_KEY`
-  la config devuelve `iap.enabled=false` y el webhook responde 503.
+Desde el 2026-12-09 el código de RevenueCat (`f60e197`) y su migración
+`20261103_saas_iap` ya están en producción (salió con el PR #4). Falta:
+- Fusionar y desplegar este PR para que `iap.enabled` sea false mientras no
+  exista `REVENUECAT_SECRET_KEY` (sin él, la config dice `true` sin claves).
+- Regla general: **nunca promover una preview** que traiga migraciones; las
+  previews se saltan `prisma migrate deploy`. Hacer deploy de producción.
 
 ## 2. App Store Connect (iOS)
 
