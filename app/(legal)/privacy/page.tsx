@@ -68,6 +68,7 @@ export default function PrivacyPage() {
           <li><span className="text-ink">Apple y Google</span> — inicio de sesión, si eliges usarlo.</li>
           <li><span className="text-ink">Expo</span> — envío de notificaciones push a la app.</li>
           <li><span className="text-ink">Google AdSense</span> — anuncios (ver punto 5).</li>
+          <li><span className="text-ink">Vercel Web Analytics</span> — estadísticas de visitas, sin cookies (ver punto 5).</li>
           <li><span className="text-ink">ESPN</span> — solo consultamos resultados públicos de partidos; no reciben datos tuyos.</li>
         </ul>
         <p className="text-sm text-muted mt-2">
@@ -75,10 +76,10 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <section>
-        <h2 className="font-display text-2xl mt-8">5. Anuncios y cookies</h2>
+      <section id="cookies">
+        <h2 className="font-display text-2xl mt-8">5. Anuncios, cookies y analítica</h2>
         <p className="text-sm text-muted mt-2">
-          Usamos cookies técnicas necesarias para mantener tu sesión iniciada. Además, las páginas públicas de la web y las quinielas del plan gratuito muestran anuncios de <strong className="text-ink">Google AdSense</strong>. Google y sus socios usan cookies para servir anuncios basados en tus visitas a este y otros sitios web. Puedes desactivar los anuncios personalizados en <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-accent underline">Configuración de anuncios de Google</a> y consultar cómo usa Google los datos en <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="text-accent underline">policies.google.com/technologies/partner-sites</a>. Las quinielas con plan Pro no muestran anuncios.
+          Usamos cookies técnicas necesarias para mantener tu sesión iniciada. Además, las páginas públicas de la web y las quinielas del plan gratuito muestran anuncios de <strong className="text-ink">Google AdSense</strong>. Google y sus socios usan cookies para servir anuncios basados en tus visitas a este y otros sitios web. Puedes desactivar los anuncios personalizados en <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-accent underline">Configuración de anuncios de Google</a> y consultar cómo usa Google los datos en <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="text-accent underline">policies.google.com/technologies/partner-sites</a>. Las quinielas con plan Pro no muestran anuncios. Si visitas la web desde el Espacio Económico Europeo, Reino Unido o Suiza, te pediremos tu consentimiento antes de usar cookies publicitarias, y puedes cambiarlo cuando quieras desde el enlace «Cookies» del pie de página. Para contar visitas usamos Vercel Web Analytics, que no usa cookies ni guarda datos que te identifiquen.
         </p>
       </section>
 
