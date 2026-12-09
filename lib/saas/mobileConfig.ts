@@ -109,6 +109,12 @@ export function buildMobileConfig(options: {
   upgradeFlag: string | undefined;
   /** Valor crudo de MOBILE_IAP_ENABLED. Solo "false" apaga la compra integrada. */
   iapFlag?: string | undefined;
+  /**
+   * ¿Tiene el servidor la clave secreta de RevenueCat? Sin ella /iap/claim
+   * responde 503, así que la app NO debe vender (cobraría sin poder activar
+   * el Pro). Por defecto true para no cambiar el contrato en tests.
+   */
+  iapConfigured?: boolean;
 }): MobileConfig {
   const site = options.siteUrl.replace(/\/+$/, '');
   const season = PLANS.PRO.season;
@@ -184,7 +190,7 @@ export function buildMobileConfig(options: {
       urlTemplate: `${site}/saas/{slug}/panel`,
     },
     iap: {
-      enabled: options.iapFlag !== 'false',
+      enabled: options.iapFlag !== 'false' && options.iapConfigured !== false,
       products: { season: IAP_PRODUCTS.season, monthly: IAP_PRODUCTS.monthly },
     },
     inscriptionUrlTemplate: `${site}/saas/{slug}/inscripcion`,

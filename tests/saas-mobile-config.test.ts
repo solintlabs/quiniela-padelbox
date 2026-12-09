@@ -51,6 +51,9 @@ describe('buildMobileConfig', () => {
     expect(buildMobileConfig({ siteUrl: SITE, upgradeFlag: undefined }).iap.enabled).toBe(true);
     expect(buildMobileConfig({ siteUrl: SITE, upgradeFlag: undefined, iapFlag: 'true' }).iap.enabled).toBe(true);
     expect(buildMobileConfig({ siteUrl: SITE, upgradeFlag: undefined, iapFlag: 'false' }).iap.enabled).toBe(false);
+    // Sin la clave de RevenueCat en el servidor no se vende: cobraría sin poder activar el Pro.
+    expect(buildMobileConfig({ siteUrl: SITE, upgradeFlag: undefined, iapConfigured: false }).iap.enabled).toBe(false);
+    expect(buildMobileConfig({ siteUrl: SITE, upgradeFlag: undefined, iapConfigured: true }).iap.enabled).toBe(true);
   });
 
   it('todo el shape sobrevive a JSON.stringify sin perder información', () => {
