@@ -11,7 +11,7 @@ import '../guias.css';
  */
 const SLUG = 'porra-de-futbol-oficina';
 const DESCRIPTION =
-  'Cómo montar la porra de fútbol de la oficina sin que se convierta en un problema: cómo proponerla, qué cuota poner con sueldos distintos, reglamento, desempates, partidos aplazados y quién organiza. Guía práctica y app gratis.';
+  'Cómo montar la porra de fútbol de la oficina sin que se convierta en un problema: cómo proponerla, qué premios poner sin apuestas, reglamento, desempates, partidos aplazados y quién organiza. Guía práctica y app gratis.';
 
 export const metadata: Metadata = {
   title: 'Porra de fútbol de la oficina: cómo montarla (guía + app gratis)',
@@ -31,15 +31,15 @@ export const metadata: Metadata = {
 const FAQ: FaqItem[] = [
   {
     q: '¿Cómo se hace una porra de fútbol?',
-    a: 'Reúne a los participantes, fija una cuota, escribe las reglas y los puntos antes del primer partido, recoge los pronósticos antes de cada encuentro y lleva la clasificación al día. Gana quien más puntos suma al final. Una app como QuinielaBOX automatiza resultados, puntos y clasificación.',
+    a: 'Reúne a los participantes, decide un premio simbólico, escribe las reglas y los puntos antes del primer partido, recoge los pronósticos antes de cada encuentro y lleva la clasificación al día. Gana quien más puntos suma al final. Una app como QuinielaBOX automatiza resultados, puntos y clasificación.',
   },
   {
-    q: '¿Cuánto se suele poner en una porra de oficina?',
-    a: 'Lo habitual son cantidades pequeñas, entre 5 y 20 euros por persona, para que entre todo el mundo. Con muchos participantes el bote sale grande igualmente y el ambiente es mejor que con cuotas altas. Si en el grupo hay sueldos muy distintos, baja la cuota antes que subirla: el objetivo es que nadie tenga que pensárselo.',
+    q: '¿Hay que poner dinero en una porra de oficina?',
+    a: 'No hace falta y es mejor no hacerlo. Con dinero de por medio aparecen las deudas entre compañeros, la incomodidad con quien cobra menos y, en España, una porra con apuestas puede entrar en el terreno del juego regulado. Un trofeo para el ganador, la comida del viernes que paga el último o el derecho a elegir el próximo torneo funcionan igual de bien.',
   },
   {
-    q: '¿Cómo se reparte el bote de la porra?',
-    a: 'El reparto más común es 60% para el primero, 30% para el segundo y 10% para el tercero. En torneos largos conviene reservar una parte para premios por jornada, porque es lo que mantiene jugando a quien ya no puede ganar la general. Lo importante es que el reparto esté escrito antes del primer partido y no se cambie a mitad.',
+    q: '¿Qué premios funcionan en una porra de oficina?',
+    a: 'Los que se celebran delante de todos: un trofeo itinerante que pasa al ganador de cada temporada, un café invitado para el mejor de la jornada, elegir el sitio de la comida de equipo o el farolillo rojo para el último. Engancha el reconocimiento, no el importe. Lo importante es que estén escritos antes del primer partido.',
   },
   {
     q: '¿Cómo propongo la porra sin que nadie se sienta obligado a participar?',
@@ -47,7 +47,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: '¿Y si alguien se apunta cuando el torneo ya ha empezado?',
-    a: 'Decídelo antes de empezar y escríbelo. Lo más limpio es admitir incorporaciones hasta una fecha concreta pagando la cuota completa y empezando con los puntos de las jornadas ya jugadas en cero. Pasada esa fecha no se admite a nadie más, porque un participante que entra sin opciones reales acaba abandonando igual.',
+    a: 'Decídelo antes de empezar y escríbelo. Lo más limpio es admitir incorporaciones hasta una fecha concreta empezando con los puntos de las jornadas ya jugadas en cero. Pasada esa fecha no se admite a nadie más, porque un participante que entra sin opciones reales acaba abandonando igual.',
   },
   {
     q: '¿Se puede jugar con compañeros de otras sedes o en teletrabajo?',
@@ -55,7 +55,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: '¿Hay una app gratis para llevar la porra de la oficina?',
-    a: 'Sí. QuinielaBOX es gratis hasta 15 jugadores: los resultados se actualizan solos, los puntos se calculan automáticamente y cada compañero ve la clasificación desde su móvil. El dinero lo gestiona el organizador fuera de la app, como siempre.',
+    a: 'Sí. QuinielaBOX es gratis hasta 15 jugadores: los resultados se actualizan solos, los puntos se calculan automáticamente y cada compañero ve la clasificación desde su móvil. La app no gestiona dinero ni apuestas: se juega por puntos.',
   },
 ];
 
@@ -106,8 +106,8 @@ export default function Page() {
           apunta solo.
         </li>
         <li>
-          <strong>Que no organice un jefe directo.</strong> Si el que recoge el
-          dinero es quien firma tus vacaciones, participar deja de ser una
+          <strong>Que no organice un jefe directo.</strong> Si el que organiza
+          la porra es quien firma tus vacaciones, participar deja de ser una
           decisión libre. Mejor que organice alguien del equipo, aunque el jefe
           juegue.
         </li>
@@ -125,53 +125,44 @@ export default function Page() {
         </p>
       </div>
 
-      <h2>2. Cuánto se pone cuando los sueldos son distintos</h2>
+      <h2>2. Sin dinero de por medio: premios que funcionan</h2>
       <p>
         En una oficina lo que importa es que <strong>entre todo el mundo</strong>,
-        no que el bote sea enorme. Una cuota de 5–20 € por persona es lo típico.
-        Con 40 compañeros a 10 €, el bote son 400 € — de sobra.
-      </p>
-      <p>
-        El error clásico es fijar la cuota entre los cuatro que más fútbol ven.
-        Para ellos 30 € no es nada; para alguien que acaba de entrar en prácticas,
-        sí. Y nadie va a decir en voz alta que le parece caro. La regla práctica:{' '}
-        <strong>
-          elige la cantidad que la persona que cobra menos del grupo pueda poner
-          sin pensarlo
-        </strong>
-        , y no la subas de ahí. Si a los veteranos les parece poco, que compitan
-        por ganar, no por el importe.
+        y el dinero es lo que más gente deja fuera. Para alguien que acaba de
+        entrar en prácticas no es lo mismo que para un veterano, y nadie va a
+        decir en voz alta que le parece caro. Además, en cuanto hay un bote, el
+        organizador pasa a ser cobrador de sus compañeros, y en España una porra
+        con apuestas puede entrar en el terreno del juego regulado. La regla
+        práctica:{' '}
+        <strong>gratis para entrar y premios que se celebran, no que se cobran</strong>.
       </p>
       <div className="gu__tableWrap">
         <table className="gu__table">
           <thead>
             <tr>
               <th>Tamaño del grupo</th>
-              <th>Cuota razonable</th>
-              <th>Bote</th>
+              <th>Premio que funciona</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>6–12 personas</td><td>10–15 €</td><td>60–180 €</td></tr>
-            <tr><td>13–25 personas</td><td>10 €</td><td>130–250 €</td></tr>
-            <tr><td>26–50 personas</td><td>5–10 €</td><td>130–500 €</td></tr>
-            <tr><td>Más de 50</td><td>5 €</td><td>250 € o más</td></tr>
+            <tr><td>6–12 personas</td><td>El último invita a un café al resto</td></tr>
+            <tr><td>13–25 personas</td><td>Trofeo itinerante para el campeón</td></tr>
+            <tr><td>26–50 personas</td><td>Trofeo + elegir el sitio de la comida de equipo</td></tr>
+            <tr><td>Más de 50</td><td>Trofeo + mención en la comunicación interna</td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        A partir de cierto tamaño conviene <em>bajar</em> la cuota: el bote crece
-        solo con la gente, y una cuota baja es lo que hace que se apunte el
-        departamento entero en lugar de media plantilla.
+        Si la empresa quiere implicarse, puede aportar el premio (una camiseta,
+        una tarde libre, una comida): así nadie pone nada y la porra se convierte
+        en una actividad de equipo de verdad.
       </p>
       <div className="gu__note">
         <p>
-          <strong>Importante:</strong> mantén el dinero fuera de cualquier
-          aplicación. Lo recoge y reparte una persona, como siempre. Y plantéalo
-          siempre como lo que es: un juego entre compañeros con un bote simbólico.
-          Si las cantidades empiezan a ser serias, deja de ser eso. Sé prudente y
-          mantén las cifras pequeñas; es sentido común, y además es lo que hace
-          que la porra dure años.
+          <strong>Importante:</strong> plantéala siempre como lo que es, un juego
+          entre compañeros. QuinielaBOX no gestiona dinero ni apuestas: lleva
+          los pronósticos, los puntos y la clasificación. Es lo que hace que la
+          porra dure años.
         </p>
       </div>
 
@@ -259,7 +250,7 @@ export default function Page() {
           que estar escrita, nunca improvisada.
         </li>
         <li>
-          <strong>Desempate</strong> y <strong>reparto del bote</strong>, los dos
+          <strong>Desempate</strong> y <strong>premios</strong>, los dos
           detallados más abajo.
         </li>
       </ul>
@@ -274,12 +265,12 @@ export default function Page() {
         <li>Más marcadores exactos acertados en todo el torneo.</li>
         <li>Más puntos en la última jornada disputada.</li>
         <li>Más jornadas en las que se pronosticó completo.</li>
-        <li>Si sigue el empate, se reparte el premio a partes iguales.</li>
+        <li>Si sigue el empate, los empatados comparten el puesto.</li>
       </ol>
       <p>
         El cuarto punto es el importante: cierra la cadena y evita inventar un
         criterio nuevo en el último momento. Los sorteos entre los empatados
-        suenan divertidos, pero generan más discusión que el reparto.
+        suenan divertidos, pero generan más discusión que el propio empate.
       </p>
 
       <h3>Partidos aplazados y suspendidos</h3>
@@ -297,40 +288,38 @@ export default function Page() {
         marcador de ese momento.
       </p>
 
-      <h2>6. Cobra antes del primer partido</h2>
+      <h2>6. Inscripciones cerradas antes del primer partido</h2>
       <p>
-        Es la regla que más disgustos ahorra. Quien paga después de ver la
-        clasificación, no paga. Pero en el trabajo hay que hacerlo sin que parezca
-        que estás reclamando una deuda a un compañero.
+        Es la regla que más disgustos ahorra. Quien se apunta después de ver la
+        clasificación juega con ventaja o sin opciones, y las dos cosas generan
+        quejas. En el trabajo, además, hay que hacerlo sin presionar a nadie.
       </p>
       <ul>
         <li>
-          <strong>Una lista de pagados, no de deudores.</strong> Un visto al lado
-          del nombre de quien ya ha pagado basta. No hace falta señalar lo
-          contrario.
+          <strong>Una lista de apuntados, no de ausentes.</strong> Quién decidió
+          no jugar no es asunto de nadie.
         </li>
         <li>
           <strong>Un único recordatorio general</strong> dos días antes del
           cierre, en el canal de la porra, sin nombres.
         </li>
         <li>
-          <strong>Si alguien no paga, no entra.</strong> Y punto: así no hay que
-          perseguir a nadie después. Lo que no se puede hacer es dejarle jugar y
-          luego recordárselo cada semana.
+          <strong>Fecha límite clara.</strong> Quien no se apuntó a tiempo, a la
+          siguiente. Así no hay excepciones que negociar.
         </li>
         <li>
-          <strong>Que cobre y pague la misma persona</strong>, y que diga el bote
-          total cuando se cierre. Transparencia sin ceremonia.
+          <strong>Premios anunciados el primer día</strong>, para que nadie
+          piense que se deciden a medida del ganador.
         </li>
       </ul>
 
       <h2>7. Quién organiza y cómo no quemarlo</h2>
       <p>
         La porra de oficina casi siempre muere por agotamiento de una persona. Las
-        tres tareas son: montar el torneo y escribir las reglas, llevar el dinero
+        tres tareas son: montar el torneo y escribir las reglas, animar el canal
         y mantener la clasificación al día. Conviene separar las dos primeras
-        entre dos personas, mejor de departamentos distintos: así nadie lleva solo
-        la parte incómoda y, si uno se va de vacaciones o cambia de empresa, la
+        entre dos personas, mejor de departamentos distintos: así nadie lo lleva
+        todo solo y, si uno se va de vacaciones o cambia de empresa, la
         porra no se queda huérfana a mitad de temporada.
       </p>
       <p>
@@ -370,52 +359,34 @@ export default function Page() {
           cierre al pitido inicial es la única regla que no genera agravios.
         </li>
         <li>
-          <strong>El cobro, resuelto a distancia.</strong> Decide antes cómo paga
-          quien no pasa por la oficina, para que no sea el eterno pendiente.
+          <strong>El premio, resuelto a distancia.</strong> Decide antes cómo
+          recibe el trofeo o el reconocimiento quien no pasa por la oficina.
         </li>
       </ul>
 
-      <h2>9. Reparte en varios tramos</h2>
+      <h2>9. Reconoce a varios puestos</h2>
       <div className="gu__tableWrap">
         <table className="gu__table">
           <thead>
             <tr>
               <th>Puesto</th>
-              <th>Del bote</th>
+              <th>Reconocimiento</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>1º</td><td>60%</td></tr>
-            <tr><td>2º</td><td>30%</td></tr>
-            <tr><td>3º</td><td>10%</td></tr>
+            <tr><td>1º</td><td>Trofeo y título de campeón</td></tr>
+            <tr><td>2º</td><td>Elige el sitio de la comida</td></tr>
+            <tr><td>3º</td><td>Mención en el canal</td></tr>
+            <tr><td>Mejor de cada jornada</td><td>Café invitado</td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        En una temporada larga, guarda una parte para{' '}
-        <strong>premios por jornada</strong>: es lo que evita que en noviembre ya
-        solo jueguen cuatro.
-      </p>
-      <div className="gu__tableWrap">
-        <table className="gu__table">
-          <thead>
-            <tr>
-              <th>Reparto en torneo largo</th>
-              <th>Del bote</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>1º de la general</td><td>45%</td></tr>
-            <tr><td>2º de la general</td><td>20%</td></tr>
-            <tr><td>3º de la general</td><td>10%</td></tr>
-            <tr><td>Mejor de cada jornada</td><td>25%</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>
-        Los premios por jornada no tienen que ser dinero: un café invitado,
-        elegir el sitio de la comida del viernes o simplemente salir nombrado en
-        el canal funcionan igual. Engancha el reconocimiento, no el importe.
+        En una temporada larga, el{' '}
+        <strong>reconocimiento por jornada</strong> es lo que evita que en
+        noviembre ya solo jueguen cuatro. Un café invitado, elegir el sitio de la
+        comida del viernes o simplemente salir nombrado en el canal funcionan
+        igual. Engancha el reconocimiento, no el importe.
       </p>
 
       <h2>10. Mantener la participación en la recta final</h2>
@@ -426,7 +397,7 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>Premio por jornada</strong>, que da a cualquiera algo que ganar
+          <strong>Reconocimiento por jornada</strong>, que da a cualquiera algo que celebrar
           esta semana aunque vaya último.
         </li>
         <li>
@@ -434,7 +405,7 @@ export default function Page() {
           torneo que vuelve a poner a todos a cero.
         </li>
         <li>
-          <strong>Premio al farolillo rojo</strong>, pequeño y con gracia: quita
+          <strong>El farolillo rojo</strong>, pequeño y con gracia: quita
           el estigma de ir último.
         </li>
         <li>
@@ -448,13 +419,13 @@ export default function Page() {
       <ul>
         <li>Que las reglas vivan en la cabeza del organizador.</li>
         <li>Proponerla preguntando uno por uno, o en una reunión de equipo.</li>
-        <li>Fijar la cuota entre los cuatro a los que el dinero les da igual.</li>
+        <li>Meter dinero de por medio entre compañeros.</li>
         <li>Usar el canal de trabajo para el pique y los avisos.</li>
         <li>Aceptar pronósticos tarde “por esta vez”.</li>
         <li>No tener escrito el desempate hasta que ya hay dos empatados.</li>
         <li>Improvisar qué pasa con un partido aplazado.</li>
-        <li>Perseguir a la gente para cobrar a mitad de temporada.</li>
-        <li>Premiar solo al ganador en un torneo de 38 jornadas.</li>
+        <li>Insistir en privado a quien no quiere jugar.</li>
+        <li>Reconocer solo al ganador en un torneo de 38 jornadas.</li>
         <li>Dejar toda la gestión semanal en manos de una sola persona.</li>
       </ul>
       <p>

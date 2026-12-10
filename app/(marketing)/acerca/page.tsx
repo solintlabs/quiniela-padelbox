@@ -127,20 +127,21 @@ export default function Page() {
         encuentras algo mal o incompleto, escríbenos y lo corregimos.
       </p>
 
-      <h2>Importante: no gestionamos dinero</h2>
+      <h2>Importante: no es un juego de apuestas</h2>
       <div className="gu__note">
         <p>
-          QuinielaBOX <strong>no procesa apuestas ni maneja el bote</strong>. Si
-          un grupo decide poner una cuota, la recauda y reparte el propio
-          organizador, fuera de la plataforma. Nosotros solo llevamos los
-          pronósticos, los puntos y la clasificación.
+          QuinielaBOX <strong>no procesa apuestas ni maneja dinero entre
+          participantes</strong>. Solo llevamos los pronósticos, los puntos y la
+          clasificación. Recomendamos jugar por premios simbólicos (un trofeo,
+          una cena, el título de campeón) o por premios que aporte un
+          patrocinador del club, nunca por dinero de los propios jugadores.
         </p>
       </div>
       <p>
         Tampoco somos una casa de apuestas ni tenemos relación con ninguna: no
         se pueden hacer apuestas contra la plataforma, no hay cuotas, ni bonos,
         ni promociones de juego. Una quiniela es un juego entre personas que ya
-        se conocen, y recomendamos mantenerlo así: cantidades pequeñas, reglas
+        se conocen, y recomendamos mantenerlo así: sin dinero de por medio, reglas
         escritas desde el principio y ninguna presión para que nadie participe.
       </p>
 

@@ -85,7 +85,7 @@ export default function DemoPage() {
         <div className="dm__cards">
           <article>
             <h3>Clubes y peñas</h3>
-            <p>Organiza el bote de tus socios sin listas de WhatsApp ni hojas de cálculo.</p>
+            <p>Organiza la quiniela de tus socios sin listas de WhatsApp ni hojas de cálculo.</p>
           </article>
           <article>
             <h3>Grupos de amigos</h3>
@@ -97,8 +97,8 @@ export default function DemoPage() {
           </article>
         </div>
         <p className="dm__note">
-          QuinielaBOX no gestiona el dinero: el bote lo cobra y reparte el
-          organizador como siempre.
+          QuinielaBOX es un juego de pronósticos: no gestiona dinero ni
+          apuestas. Se juega por puntos y por premios simbólicos.
         </p>
 
         <h2 className="dm__footTitle">Qué estás viendo</h2>

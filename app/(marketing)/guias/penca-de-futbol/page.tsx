@@ -11,7 +11,7 @@ import '../guias.css';
  */
 const SLUG = 'penca-de-futbol';
 const DESCRIPTION =
-  'Cómo organizar una penca de fútbol de principio a fin: reglamento, puntaje, desempates, partidos aplazados, cobro del pozo y reparto de premios. Guía práctica y app gratis para llevarla sin planilla.';
+  'Cómo organizar una penca de fútbol de principio a fin: reglamento, puntaje, desempates, partidos aplazados y premios sin apuestas. Guía práctica y app gratis para llevarla sin planilla.';
 
 export const metadata: Metadata = {
   title: 'Penca de fútbol: cómo organizarla (guía + app gratis)',
@@ -36,7 +36,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: '¿Cómo se organiza una penca paso a paso?',
-    a: 'Definí quiénes juegan y cuánto pone cada uno, dejá el puntaje y las reglas por escrito antes del primer partido, cobrá el pozo por adelantado, cerrá los pronósticos al empezar cada partido y mantené la tabla al día. Una app hace lo último por vos.',
+    a: 'Definí quiénes juegan y qué se lleva el ganador, dejá el puntaje y las reglas por escrito antes del primer partido, cerrá los pronósticos al empezar cada partido y mantené la tabla al día. Una app hace lo último por vos.',
   },
   {
     q: '¿Qué puntaje se usa en una penca?',
@@ -52,11 +52,11 @@ const FAQ: FaqItem[] = [
   },
   {
     q: '¿Cómo se desempata en una penca?',
-    a: 'Fijá un orden de criterios antes de arrancar: primero cantidad de resultados exactos, después menor diferencia acumulada entre goles pronosticados y reales, y como último recurso un sorteo o dividir el premio. Dos o tres criterios alcanzan; más que eso nadie los recuerda.',
+    a: 'Fijá un orden de criterios antes de arrancar: primero cantidad de resultados exactos, después menor diferencia acumulada entre goles pronosticados y reales, y como último recurso un sorteo o compartir el puesto. Dos o tres criterios alcanzan; más que eso nadie los recuerda.',
   },
   {
     q: '¿Hay una app gratis para llevar la penca?',
-    a: 'Sí. QuinielaBOX es gratis hasta 15 jugadores: los resultados se cargan solos, el puntaje se calcula automáticamente y la tabla se actualiza en vivo. El pozo lo maneja el organizador por fuera; la app no toca dinero.',
+    a: 'Sí. QuinielaBOX es gratis hasta 15 jugadores: los resultados se cargan solos, el puntaje se calcula automáticamente y la tabla se actualiza en vivo. La app no maneja dinero ni apuestas: se juega por puntos y por orgullo.',
   },
 ];
 
@@ -78,7 +78,8 @@ export default function Page() {
       <p>
         Una <strong>penca</strong> es un juego de pronósticos: cada participante
         predice los resultados de los partidos y suma puntos según lo que
-        acierte. Al final, quien más puntos juntó se lleva el pozo.
+        acierte. Al final, quien más puntos juntó se queda con el título y el
+        premio simbólico que haya elegido el grupo.
       </p>
       <p>
         Es lo mismo que en otros países llaman <strong>quiniela</strong>,{' '}
@@ -110,7 +111,7 @@ export default function Page() {
             </tr>
             <tr>
               <td>Liga completa, fecha a fecha</td>
-              <td>Se pronostica cada jornada; tabla general y premio por fecha</td>
+              <td>Se pronostica cada jornada; tabla general y tabla por fecha</td>
               <td>Constante, meses</td>
             </tr>
             <tr>
@@ -120,7 +121,7 @@ export default function Page() {
             </tr>
             <tr>
               <td>Fecha suelta (un clásico, una final)</td>
-              <td>Un partido, marcador exacto, premio único</td>
+              <td>Un partido, marcador exacto, un solo ganador</td>
               <td>Mínima</td>
             </tr>
           </tbody>
@@ -132,19 +133,19 @@ export default function Page() {
         reglamento que no funciona.
       </p>
 
-      <h2>1. El grupo y el pozo</h2>
+      <h2>1. El grupo y el premio</h2>
       <p>
-        Definí cuántos juegan y cuánto pone cada uno. Entre amigos funciona con
-        8–15; en un club o una oficina, 30–100. Poné un monto que todos paguen
-        sin pensarlo: con monto bajo y mucha gente el pozo sale igual de grande y
-        hay más ambiente.
+        Definí cuántos juegan y qué se lleva el que gana. Entre amigos funciona
+        con 8–15; en un club o una oficina, 30–100. Elegí un premio simbólico
+        que le haga gracia al grupo: una copa que pasa de campeón en campeón, el
+        asado que paga el último o el derecho a elegir el próximo torneo.
       </p>
       <p>
         El tamaño cambia el juego. Con menos de ocho, dos fechas malas te dejan
         sin pelea. Con más de cincuenta, el que va decimoquinto siente que no
-        juega a nada y ahí hace falta el premio por fecha. Si tenés que
-        insistirle a alguien para que ponga, el monto está alto para ese grupo:
-        la palanca para un pozo más grande es sumar gente, no subir la cuota.
+        juega a nada y ahí hace falta la tabla por fecha. Y no metas plata de
+        por medio: una penca con apuestas puede estar regulada como juego de
+        azar, y además es la principal fuente de peleas entre amigos.
       </p>
       <p>
         Decidí también si el organizador juega. Puede, pero entonces los
@@ -168,7 +169,7 @@ export default function Page() {
           los 90 minutos.
         </li>
         <li>
-          <strong>Desempate</strong> y <strong>reparto del pozo</strong>.
+          <strong>Desempate</strong> y <strong>premios</strong>.
         </li>
       </ul>
       <div className="gu__note">
@@ -200,7 +201,7 @@ export default function Page() {
         La regla que menos problemas trae es que{' '}
         <strong>cuenta el resultado de los 90 minutos</strong> (más descuento).
         Un partido que termina 1-1 y se define por penales es un 1-1 para la
-        penca: el que puso 1-1 cobra sus 3 puntos y nadie acertó “ganador”,
+        penca: el que puso 1-1 suma sus 3 puntos y nadie acertó “ganador”,
         porque en los 90 no hubo. Aclaralo o vas a tener a alguien sosteniendo
         que su 2-1 era correcto “porque igual pasó”.
       </p>
@@ -263,7 +264,7 @@ export default function Page() {
           clásico): gana quien estuvo más cerca en ese.
         </li>
         <li>
-          <strong>Sorteo, o dividir el premio.</strong> Último recurso. Dividir es
+          <strong>Sorteo, o compartir el puesto.</strong> Último recurso. Compartir es
           lo más pacífico; el sorteo necesita hacerse delante de todos.
         </li>
       </ol>
@@ -275,34 +276,36 @@ export default function Page() {
         </p>
       </div>
 
-      <h2>4. Cobrá antes de arrancar</h2>
+      <h2>4. Que sea un juego, no una apuesta</h2>
       <p>
-        El que paga después de ver la tabla, no paga. Cobrá todo antes del primer
-        partido y llevá una lista visible de quién ya puso.
-      </p>
-      <p>
-        “Visible” es la palabra importante. La lista pública de pagados hace el
-        trabajo de cobranza por vos: nadie quiere ser el único nombre sin tilde
-        en una lista que ven veinte personas. Funciona mejor que los
-        recordatorios privados y te saca el papel de cobrador. Tres detalles más
-        que evitan casi todos los líos de plata:
+        La penca funciona mejor cuando lo que está en juego es el orgullo. En
+        cuanto entra plata, aparecen las deudas, los que pagan tarde y las
+        sospechas sobre quién lleva las cuentas. Premios que funcionan sin poner
+        un peso:
       </p>
       <ul>
         <li>
-          <strong>Un solo canal de cobro.</strong> Si te entra plata por tres apps
-          distintas más efectivo, perdés la cuenta en la segunda semana.
+          <strong>Una copa itinerante.</strong> Un trofeo barato o cualquier
+          objeto absurdo que pasa de campeón en campeón y sale en la foto de
+          cada torneo.
         </li>
         <li>
-          <strong>Que el concepto de la transferencia sea el nombre con el que
-          juega.</strong> Si en la penca es “Tincho” y la transferencia llega con
-          otro nombre y sin concepto, no sabés de quién es.
+          <strong>El asado o el café que paga el último.</strong> El castigo
+          simpático mantiene jugando a los de abajo tanto como la gloria a los
+          de arriba.
         </li>
         <li>
-          <strong>Regla explícita del impago.</strong> Lo más sano: el que no pagó
-          antes del cierre puede jugar y aparecer en la tabla, pero no cobra
-          premios. Nadie queda afuera por plata y nadie gana sin haber puesto.
+          <strong>Privilegios en el grupo.</strong> Elegir el próximo torneo,
+          poner la foto del grupo una semana o decidir el puntaje de la
+          siguiente penca.
         </li>
       </ul>
+      <div className="gu__note">
+        <p>
+          <strong>QuinielaBOX no gestiona dinero ni apuestas.</strong> Lleva los
+          pronósticos, el puntaje y la tabla; es un juego entre amigos.
+        </p>
+      </div>
 
       <h3>El que se suma tarde</h3>
       <p>
@@ -311,7 +314,7 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>Entra con 0 puntos y paga completo.</strong> Lo más simple:
+          <strong>Entra con 0 puntos.</strong> Lo más simple:
           sabe que viene de atrás y lo acepta.
         </li>
         <li>
@@ -320,8 +323,8 @@ export default function Page() {
           lo decidís después, parece un favor.
         </li>
         <li>
-          <strong>Entra solo al premio por fecha</strong>, con cuota reducida y
-          sin pelear la tabla general. Útil en ligas largas.
+          <strong>Entra solo a la tabla por fecha</strong>, sin pelear la tabla
+          general. Útil en ligas largas.
         </li>
       </ul>
       <p>
@@ -331,48 +334,39 @@ export default function Page() {
 
       <h3>El que se quiere borrar a mitad de torneo</h3>
       <p>
-        La respuesta corta es que la plata no se devuelve. No por mezquindad:
-        el pozo ya está repartido en premios que el resto calculó, y si devolvés
-        una cuota en la fecha diez, el que abandona termina decidiendo cuánto
-        cobran los demás. Dejalo escrito en una línea desde el principio: “la
-        cuota no se devuelve; el que abandona queda en la tabla con los puntos
-        que tenga”. Si el motivo es serio y el grupo quiere devolverle, que sea
-        una decisión del grupo, no un derecho del reglamento.
+        Dejalo escrito en una línea desde el principio: “el que abandona queda
+        en la tabla con los puntos que tenga”. Borrarlo cambia la tabla por fecha
+        de jornadas ya cerradas y le quita puntos de referencia a los demás. Si
+        vuelve, retoma desde donde estaba.
       </p>
 
-      <h2>5. Repartí en varios puestos</h2>
+      <h2>5. Reconocé a varios puestos</h2>
       <div className="gu__tableWrap">
         <table className="gu__table">
           <thead>
             <tr>
               <th>Puesto</th>
-              <th>Del pozo</th>
+              <th>Reconocimiento</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>1º</td><td>60%</td></tr>
-            <tr><td>2º</td><td>30%</td></tr>
-            <tr><td>3º</td><td>10%</td></tr>
+            <tr><td>1º</td><td>La copa y el título de campeón</td></tr>
+            <tr><td>2º</td><td>Elige el próximo torneo</td></tr>
+            <tr><td>3º</td><td>Mención de honor en el grupo</td></tr>
+            <tr><td>Último</td><td>Paga el café</td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        Guardá algo para <strong>premio por fecha</strong>: mantiene jugando a los
-        que ya no pelean el primer puesto.
+        Sumá un <strong>reconocimiento por fecha</strong>: mantiene jugando a los
+        que ya no pelean el primer puesto. En un Mundial alcanza con anunciar al
+        mejor de cada jornada; en una liga de nueve meses es lo único que
+        sostiene a la mitad de abajo de la tabla.
       </p>
       <p>
-        Cuánto guardar depende del largo del torneo: en un Mundial alcanza un
-        10–15% del pozo; en una liga de nueve meses, hasta un 30%, porque son
-        muchas más jornadas y es lo único que sostiene a la mitad de abajo de la
-        tabla. Hacé esa cuenta antes de anunciar los premios: si prometés
-        60/30/10 y además premio por fecha, los porcentajes ya no cierran.
-      </p>
-      <p>
-        Con menos de diez jugadores, tres puestos dejan al tercero cobrando casi
-        la cuota que puso: mejor 70/30. Con grupos grandes, agregá premios
-        laterales que no dependen de ir primero —mejor fecha, más resultados
-        exactos, o el último de la tabla, que suele ser el premio del que más se
-        habla.
+        Con grupos grandes, agregá menciones laterales que no dependen de ir
+        primero —mejor fecha, más resultados exactos, o el último de la tabla,
+        que suele ser la mención de la que más se habla.
       </p>
 
       <h3>Que la penca siga viva en las últimas fechas</h3>
@@ -388,7 +382,7 @@ export default function Page() {
           tabla matemáticamente abierta hasta la final.
         </li>
         <li>
-          <strong>Premio por fecha en las últimas jornadas:</strong> aunque la
+          <strong>Tabla por fecha en las últimas jornadas:</strong> aunque la
           tabla general esté resuelta, cada fecha sigue teniendo algo en juego.
         </li>
         <li>
@@ -427,8 +421,8 @@ export default function Page() {
           compartido que alguien edita por error te borra tres fechas de trabajo.
         </li>
         <li>
-          <strong>Cobrar sobre la marcha.</strong> A mitad de torneo ya no sabés
-          quién puso, y preguntarlo entonces es incómodo para todos.
+          <strong>Meter plata de por medio.</strong> Convierte el juego en una
+          cobranza y es lo primero que rompe un grupo de amigos.
         </li>
         <li>
           <strong>Sumar partidos de más.</strong> Veinte por fecha suena mejor y
@@ -457,7 +451,7 @@ export default function Page() {
         pasa solo: los resultados entran automáticos, el puntaje se calcula con la
         regla que configuraste, los pronósticos quedan ocultos hasta el cierre y
         la tabla se actualiza en vivo. Te quedás con la única parte que no se
-        puede automatizar: cobrar el pozo y repartirlo.
+        puede automatizar: entregar la copa.
       </p>
       <p>
         Para seguir, está el{' '}

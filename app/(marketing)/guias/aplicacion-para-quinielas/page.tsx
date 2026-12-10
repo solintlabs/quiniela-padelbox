@@ -16,7 +16,7 @@ import '../guias.css';
  */
 const SLUG = 'aplicacion-para-quinielas';
 const DESCRIPTION =
-  'Qué debe tener una aplicación para quinielas y cómo elegirla: cierre automático, resultados sin copiar a mano, recálculo de la clasificación, control de pagos, exportación y privacidad. Incluye cuándo te basta una hoja de cálculo.';
+  'Qué debe tener una aplicación para quinielas y cómo elegirla: cierre automático, resultados sin copiar a mano, recálculo de la clasificación, control de participantes, exportación y privacidad. Incluye cuándo te basta una hoja de cálculo.';
 
 export const metadata: Metadata = {
   title: 'Aplicación para quinielas de fútbol: qué debe tener y cómo elegirla',
@@ -52,8 +52,8 @@ const FAQ: FaqItem[] = [
     a: 'Si puedes exportar los pronósticos y la clasificación, qué datos personales pide a cada participante, qué pasa con la quiniela si dejas de pagar, si hay un histórico visible de cada pronóstico y si se puede entrar desde el móvil sin instalar nada. Si alguna respuesta no está clara antes de invitar a la gente, lo estará demasiado tarde.',
   },
   {
-    q: '¿Una app de quinielas debe gestionar el dinero del bote?',
-    a: 'No es necesario y conviene que no lo haga: mover dinero de apuestas entre participantes cambia por completo el marco legal y fiscal de la herramienta. Lo útil es que lleve un registro de quién ha pagado su inscripción; el cobro en sí se hace entre vosotros como siempre.',
+    q: '¿Una app de quinielas debe gestionar dinero o apuestas?',
+    a: 'No. Una app de quinielas entre amigos es un juego de pronósticos por puntos: si moviera apuestas entre participantes sería otra cosa, con un marco legal de juego de azar. Recomendamos jugar por premios simbólicos (un trofeo, una cena, el título de campeón) y que la app se ocupe solo de pronósticos, puntos y clasificación.',
   },
 ];
 
@@ -111,7 +111,7 @@ export default function Page() {
             </tr>
             <tr>
               <td>Más de 30, club o empresa</td>
-              <td>Todo lo anterior + control de pagos e histórico</td>
+              <td>Todo lo anterior + control de participantes e histórico</td>
             </tr>
             <tr>
               <td>Varias quinielas a la vez</td>
@@ -129,7 +129,7 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>Un pronóstico que llegó tarde.</strong> Alguien manda su apuesta
+          <strong>Un pronóstico que llegó tarde.</strong> Alguien manda su pronóstico
           con el partido empezado y se le acepta «porque se entiende». A partir de
           ahí, cualquier decisión del organizador parece arbitraria.
         </li>
@@ -138,8 +138,8 @@ export default function Page() {
           circuló por el grupo. Nadie sabe cuál de las dos tablas es la buena.
         </li>
         <li>
-          <strong>El organizador se cansa.</strong> Copiar marcadores, cuadrar quién
-          ha pagado y contestar «¿cómo voy?» quince veces es trabajo real y no
+          <strong>El organizador se cansa.</strong> Copiar marcadores, sumar puntos
+          a mano y contestar «¿cómo voy?» quince veces es trabajo real y no
           remunerado. Cuando se cae el organizador, se cae la quiniela.
         </li>
       </ul>
@@ -217,23 +217,23 @@ export default function Page() {
         tenía que haber apuntado bien.
       </p>
 
-      <h3>6. Control de quién ha pagado</h3>
+      <h3>6. Control de quién participa</h3>
       <p>
-        Una lista dentro de la herramienta con quién ha puesto su inscripción y quién
-        no. Nada más: un registro visible.
+        Una lista dentro de la herramienta con quién está inscrito, quién ha
+        aceptado la invitación y quién no ha enviado aún ningún pronóstico. Nada
+        más: un registro visible.
       </p>
       <p>
-        <strong>Si falta:</strong> acabas cuadrando pagos en una nota del móvil
-        mientras la quiniela va por otro lado. El caso incómodo llega siempre: el que
-        va segundo y no pagó.
+        <strong>Si falta:</strong> acabas cuadrando la lista de jugadores en una
+        nota del móvil mientras la quiniela va por otro lado, y el que se apuntó
+        por chat nunca llega a la clasificación.
       </p>
       <div className="gu__note">
         <p>
-          <strong>Que lleve el registro no significa que mueva el dinero.</strong> Que
-          una herramienta de quinielas entre amigos cobre y reparta el bote la
-          convierte en otra cosa, con obligaciones legales y fiscales distintas en
-          casi todos los países. El cobro entre vosotros, por los medios de siempre;
-          la app, para el registro y el juego.
+          <strong>Una app de quinielas no debería mover dinero.</strong> Que una
+          herramienta entre amigos gestione apuestas la convierte en otra cosa,
+          con obligaciones legales distintas en casi todos los países. Lo sano es
+          jugar por premios simbólicos y que la app se ocupe del juego.
         </p>
       </div>
 
@@ -439,7 +439,7 @@ export default function Page() {
       <h2>Y si al final montas la tuya</h2>
       <p>
         Elijas la herramienta que elijas, la parte que ninguna app hace por ti es la
-        organización: cuánto se pone, cómo se reparte, qué pasa con la prórroga y los
+        organización: qué premio hay, cómo se reconoce a cada puesto, qué pasa con la prórroga y los
         penaltis, y cómo se desempata. Eso se decide antes del primer partido y se
         deja por escrito —está desarrollado en la{' '}
         <Link href="/guias/como-organizar-una-quiniela">
@@ -450,7 +450,7 @@ export default function Page() {
       <p>
         QuinielaBOX es nuestra respuesta a estos criterios: resultados y puntos
         automáticos, cierre antes de cada partido, catálogo de competiciones y
-        enlace de invitación, con el bote siempre fuera de la aplicación. Es gratis
+        enlace de invitación, sin dinero ni apuestas de por medio. Es gratis
         para empezar y puedes verla funcionando sin registrarte en la{' '}
         <Link href="/demo">demo jugable</Link>. Si después de leer esto decides que
         te basta una hoja de cálculo, también has acertado.

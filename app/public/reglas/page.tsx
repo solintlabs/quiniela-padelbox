@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/db';
 
 export const metadata = {
+  // Página interna del club (cuota y pagos del Mundial 2026): fuera del
+  // índice para que no se confunda con el contenido público del sitio.
+  robots: { index: false, follow: false },
   title: 'Reglas de la Quiniela del Mundial 2026',
   description:
     'Cómo se juega la Quiniela PADELBOX × DELISH del Mundial 2026: sistema de puntos 3/1/0, bonus de +25 por el campeón, plazos, cuota y premios semanales.',

@@ -7,12 +7,12 @@ import '../guias.css';
 export const metadata: Metadata = {
   title: 'Cómo organizar una quiniela de fútbol paso a paso',
   description:
-    'Guía completa para organizar una quiniela de fútbol: qué torneo elegir, cuánta gente, qué cuota poner, cómo redactar el reglamento, el cierre de pronósticos, desempates, partidos aplazados, cobro del bote y reparto de premios.',
+    'Guía completa para organizar una quiniela de fútbol: qué torneo elegir, cuánta gente, qué premio poner sin apuestas, cómo redactar el reglamento, el cierre de pronósticos, desempates y partidos aplazados.',
   alternates: { canonical: '/guias/como-organizar-una-quiniela' },
   openGraph: {
     title: 'Cómo organizar una quiniela de fútbol paso a paso',
     description:
-      'Cuota, reglas, cierre de pronósticos y reparto del bote. El guion completo para que tu quiniela no se caiga a medio torneo.',
+      'Grupo, reglas, cierre de pronósticos, desempates y premios. El guion completo para que tu quiniela no se caiga a medio torneo.',
     type: 'article',
   },
 };
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 const FAQ: FaqItem[] = [
   {
     q: '¿Cuántas personas hacen falta para montar una quiniela?',
-    a: 'Con 5 ya se puede jugar, pero por debajo de 8 la clasificación se decide muy pronto. El rango más cómodo entre amigos es 10–20 personas: hay movimiento en la tabla y todo el mundo se conoce. Por encima de 40 conviene repartir premios en más tramos y dejar de llevar las cuentas a mano.',
+    a: 'Con 5 ya se puede jugar, pero por debajo de 8 la clasificación se decide muy pronto. El rango más cómodo entre amigos es 10–20 personas: hay movimiento en la tabla y todo el mundo se conoce. Por encima de 40 conviene reconocer a más puestos y dejar de llevar la tabla a mano.',
   },
   {
     q: '¿Cuándo deben cerrar los pronósticos?',
@@ -31,16 +31,16 @@ const FAQ: FaqItem[] = [
     a: 'Decídelo por escrito antes de empezar. La opción más limpia: si se juega en otra fecha, los pronósticos siguen válidos y se puntúa cuando se dispute; si se suspende y se reanuda, cuenta el resultado oficial final; si no se juega nunca, se anula y no suma a nadie. Lo que no funciona es improvisarlo cuando ya hay alguien beneficiado.',
   },
   {
-    q: '¿Cómo cobro el bote sin quedarme con el marrón?',
-    a: 'Cobra todo antes del primer partido, usa un solo método de pago con los datos escritos y mantén visible la lista de quién ha pagado. Quien no ha pagado, no pronostica: aplicado desde el minuto uno nadie lo discute, aplicado en la jornada cinco es un conflicto.',
+    q: '¿Hace falta poner dinero para jugar una quiniela?',
+    a: 'No, y es mejor no hacerlo. Una quiniela entre amigos funciona igual de bien con un premio simbólico: un trofeo que pasa de mano en mano, la cena que paga el último o el título de campeón. Jugar dinero convierte al organizador en cobrador y, según el país, puede estar regulado como juego de azar.',
   },
   {
-    q: '¿Cómo se reparte el premio si hay empate a puntos?',
-    a: 'Primero aplica los criterios de desempate que fijaste, normalmente más marcadores exactos acertados y después otro criterio objetivo. Si agotados todos el empate persiste, lo razonable es dividir a partes iguales los premios de los puestos implicados. Ese orden debe estar escrito antes de que haya dinero en juego.',
+    q: '¿Quién gana si hay empate a puntos?',
+    a: 'Primero aplica los criterios de desempate que fijaste, normalmente más marcadores exactos acertados y después otro criterio objetivo. Si agotados todos el empate persiste, lo razonable es que los implicados compartan el puesto. Ese orden debe estar escrito antes de que empiece el torneo.',
   },
   {
     q: '¿Puede entrar alguien cuando la quiniela ya ha empezado?',
-    a: 'Sí, si lo decides de antemano. Lo habitual es permitir entrar hasta una fecha límite pagando la cuota completa y con 0 puntos en los partidos ya jugados. Pasada esa fecha, lo sano es apuntarlo a la siguiente: quien entra tarde con la cuota rebajada molesta a todos los que pagaron a tiempo.',
+    a: 'Sí, si lo decides de antemano. Lo habitual es permitir entrar hasta una fecha límite con 0 puntos en los partidos ya jugados. Pasada esa fecha, lo sano es apuntarlo a la siguiente edición.',
   },
 ];
 
@@ -51,7 +51,7 @@ export default function Page() {
       title="Cómo organizar una quiniela de fútbol paso a paso"
       lede="Organizar una quiniela es fácil; que aguante hasta la final, no tanto. Esto es lo que marca la diferencia."
       slug="como-organizar-una-quiniela"
-      description="Guía paso a paso para organizar una quiniela de fútbol: torneo, grupo, cuota, reglamento, cierre de pronósticos, desempates, cobro del bote y reparto de premios."
+      description="Guía paso a paso para organizar una quiniela de fútbol: torneo, grupo, premios, reglamento, cierre de pronósticos y desempates."
       faq={FAQ}
     >
       <Link href="/guias" className="gu__back">
@@ -117,8 +117,8 @@ export default function Page() {
           guía del Mundial 2026
         </Link>{' '}
         entra en las reglas del formato de 48 selecciones). En una liga completa
-        nadie se emociona en la jornada 14: lo que sostiene el grupo son los premios
-        intermedios y los recordatorios, como detalla la{' '}
+        nadie se emociona en la jornada 14: lo que sostiene el grupo son las
+        clasificaciones intermedias y los recordatorios, como detalla la{' '}
         <Link href="/guias/quiniela-de-laliga">guía de la quiniela de LaLiga</Link>.
       </p>
       <div className="gu__note">
@@ -130,21 +130,24 @@ export default function Page() {
         </p>
       </div>
 
-      <h2>2. Decide quién juega y cuánto se paga</h2>
+      <h2>2. Decide quién juega y qué se lleva el ganador</h2>
       <p>
-        Antes de nada, dos números: <strong>cuánta gente</strong> y{' '}
-        <strong>cuánto pone cada uno</strong>. Una quiniela de amigos funciona con
-        8–15 personas; la de un club, con 30–100.
+        Antes de nada, dos cosas: <strong>cuánta gente</strong> y{' '}
+        <strong>qué premio</strong>. Una quiniela de amigos funciona con 8–15
+        personas; la de un club, con 30–100.
       </p>
       <p>
-        Sobre la cuota, el error típico es ponerla alta pensando en el premio. Si la
-        cuota duele, la gente se lo piensa y no entra. Es mejor una cuota baja con
-        mucha gente: el bote sale igual de grande y hay más ambiente.
+        Sobre el premio, el error típico es pensar que tiene que ser dinero. Lo
+        que engancha a la gente es ganar delante de los demás: un trofeo que pasa
+        de campeón en campeón, la cena que paga el último o el derecho a elegir el
+        próximo torneo funcionan igual de bien y no convierten al organizador en
+        cobrador. Además, una quiniela con apuestas puede estar regulada como
+        juego de azar según el país.
       </p>
       <div className="gu__note">
         <p>
-          <strong>Regla práctica:</strong> la cuota debe ser lo que tus participantes
-          gastarían en un café o dos sin pensarlo. Ahí es donde entra todo el mundo.
+          <strong>Regla práctica:</strong> un premio simbólico, gratis para
+          entrar. Ahí es donde se apunta todo el mundo.
         </p>
       </div>
 
@@ -156,17 +159,17 @@ export default function Page() {
           cualquiera gana.
         </li>
         <li>
-          <strong>10 a 20.</strong> El punto dulce. Basta premiar dos o tres puestos
+          <strong>10 a 20.</strong> El punto dulce. Basta reconocer dos o tres puestos
           y la comunicación cabe en un grupo de mensajería.
         </li>
         <li>
           <strong>20 a 50.</strong> Ya no todos se conocen y la clasificación pública
-          pasa a ser el motor. Aquí hacen falta premios por jornada: con 40 personas,
-          treinta y cinco saben en diciembre que no van a ganar el bote.
+          pasa a ser el motor. Aquí hace falta una tabla por jornada: con 40 personas,
+          treinta y cinco saben en diciembre que no van a ganar la general.
         </li>
         <li>
           <strong>Más de 50.</strong> Llevarlo a mano deja de ser viable, y necesitas
-          a alguien más que pueda cobrar y responder dudas o todo se para cuando te
+          a alguien más que pueda responder dudas o todo se para cuando te
           vas de vacaciones.
         </li>
       </ul>
@@ -199,7 +202,7 @@ export default function Page() {
           <strong>Cómo se desempata</strong> la clasificación final.
         </li>
         <li>
-          <strong>Cómo se reparte el bote.</strong>
+          <strong>Qué premios hay</strong> y quién los recibe.
         </li>
       </ul>
 
@@ -233,7 +236,7 @@ export default function Page() {
           <strong>Criterios de desempate, en orden.</strong>
         </li>
         <li>
-          <strong>Reparto del bote</strong> con porcentajes.
+          <strong>Premios y reconocimientos</strong>, por puesto y por jornada.
         </li>
         <li>
           <strong>Fecha límite para apuntarse</strong> y condiciones de quien entra
@@ -305,8 +308,8 @@ export default function Page() {
         <li>Quien se apuntó antes (o un partido de desempate acordado).</li>
       </ol>
       <p>
-        Lo importante no es cuál elijas, sino que esté decidido antes de que haya
-        dinero de por medio.
+        Lo importante no es cuál elijas, sino que esté decidido antes de que
+        empiece el torneo.
       </p>
       <p>
         Si quieres un tercer criterio con más gracia que el orden de inscripción,
@@ -316,7 +319,7 @@ export default function Page() {
         final, por ejemplo). Lo que hay que evitar son criterios interpretables:
         “quien lo haya hecho mejor en los partidos importantes” no es un criterio,
         es una discusión con otro nombre. Y ten un plan para el empate que sobrevive
-        a todo: reparto a partes iguales entre los implicados. Poco épico, pero
+        a todo: los implicados comparten el puesto. Poco épico, pero
         indiscutible.
       </p>
 
@@ -353,7 +356,7 @@ export default function Page() {
       <h2>7. El que se apunta tarde</h2>
       <p>
         Siempre hay alguien que se entera cuando ya han pasado dos jornadas. Es
-        buena señal, pero mal gestionado molesta a los que pagaron a tiempo. Lo que
+        buena señal, pero mal gestionado molesta a los que llevan jugando desde el principio. Lo que
         funciona:
       </p>
       <ul>
@@ -362,8 +365,8 @@ export default function Page() {
           entrar hasta la jornada 3”).
         </li>
         <li>
-          <strong>Cuota completa, sin descuento.</strong> El bote es el mismo para
-          todos.
+          <strong>Mismas reglas que todos.</strong> Sin excepciones ni bonus de
+          bienvenida.
         </li>
         <li>
           <strong>Cero puntos en los partidos ya jugados.</strong> Entra con
@@ -371,106 +374,92 @@ export default function Page() {
         </li>
       </ul>
       <p>
-        Lo que no funciona: dejarle pronosticar partidos ya disputados, rebajarle la
-        cuota o darle una “media de puntos” de las jornadas perdidas. Lo primero es
+        Lo que no funciona: dejarle pronosticar partidos ya disputados o darle
+        una “media de puntos” de las jornadas perdidas. Lo primero es
         tramposo y lo demás te lo recordarán hasta el final. Pasada la fecha límite
         la respuesta es sencilla: apuntado para la siguiente. Una quiniela a la que
         se puede entrar en la jornada 30 no tiene clasificación, tiene lista de
         asistentes.
       </p>
 
-      <h2>8. Cobra el bote de forma ordenada</h2>
+      <h2>8. Que sea un juego, no una apuesta</h2>
       <p>
-        Aquí es donde se pierde más tiempo. Recomendaciones:
+        Una quiniela entre amigos dura años cuando lo que está en juego es el
+        orgullo. En cuanto entra dinero, el organizador pasa a ser cobrador:
+        listas de quién ha pagado, transferencias sin concepto, el que paga tarde
+        y la sospecha de que alguien lleva mal las cuentas. Y en España, por
+        ejemplo, “quiniela” es además el nombre de una lotería oficial: un juego
+        privado con apuestas puede entrar en terreno regulado.
+      </p>
+      <p>
+        Premios que funcionan igual de bien sin mover un euro:
       </p>
       <ul>
         <li>
-          <strong>Cobra antes del primer partido.</strong> Quien paga después de ver
-          cómo va, no paga.
+          <strong>Un trofeo itinerante.</strong> Una copa barata o un objeto
+          absurdo que pasa de campeón en campeón y sale en la foto de cada
+          edición.
         </li>
         <li>
-          <strong>Una sola forma de pago clara</strong> (transferencia, PayPal, Bizum,
-          efectivo…) con los datos escritos, no dictados por chat.
+          <strong>La comida, la cena o el café que paga el último.</strong> El
+          castigo simpático mantiene jugando a los de abajo.
         </li>
         <li>
-          <strong>Lleva una lista de quién pagó.</strong> Y que sea visible: evita el
-          “yo ya te pagué”.
-        </li>
-        <li>
-          <strong>Pide un concepto</strong> con el nombre del participante. Una
-          transferencia anónima en una lista de treinta personas cuesta media hora
-          de mensajes.
+          <strong>Privilegios dentro del grupo:</strong> elegir el próximo
+          torneo, el sistema de puntos de la siguiente edición o la foto del
+          grupo durante una semana.
         </li>
       </ul>
-      <p>
-        Y <strong>que quien no ha pagado no pueda pronosticar</strong>. Desde el
-        primer día nadie lo discute, porque es la condición de entrada; en la
-        jornada cinco, cuando ya lleva puntos, es un conflicto garantizado.
-      </p>
-      <p>
-        Decisión de la que nadie habla: <strong>qué haces si al final falta
-        dinero</strong>. Con premios en porcentaje del bote, el bote es menor y los
-        porcentajes se aplican a lo que hay. Prometer cantidades fijas te obliga a
-        poner la diferencia de tu bolsillo. Por eso los porcentajes son más seguros
-        para el organizador que las cifras cerradas.
-      </p>
       <div className="gu__note">
         <p>
-          En QuinielaBOX el organizador marca quién ha pagado y solo esos pueden
-          pronosticar. El dinero lo sigues manejando tú, fuera de la app.
+          QuinielaBOX no gestiona dinero ni apuestas: lleva los pronósticos, los
+          puntos y la clasificación.
         </p>
       </div>
 
-      <h2>9. Reparte los premios de forma que la gente siga jugando</h2>
+      <h2>9. Reconoce a varios puestos para que la gente siga jugando</h2>
       <p>
-        Si solo premias al primero, a media temporada la mitad se desengancha porque
-        ya no puede ganar. Reparte en varios tramos:
+        Si solo celebras al primero, a media temporada la mitad se desengancha
+        porque ya no puede ganar. Reconoce varios tramos:
       </p>
       <div className="gu__tableWrap">
         <table className="gu__table">
           <thead>
             <tr>
               <th>Puesto</th>
-              <th>Reparto habitual</th>
+              <th>Reconocimiento habitual</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>1º</td>
-              <td>60%</td>
+              <td>Trofeo y título de campeón</td>
             </tr>
             <tr>
               <td>2º</td>
-              <td>30%</td>
+              <td>Elige el próximo torneo</td>
             </tr>
             <tr>
               <td>3º</td>
-              <td>10%</td>
+              <td>Mención de honor</td>
             </tr>
           </tbody>
         </table>
       </div>
       <p>
-        Un truco que funciona muy bien: guarda una parte para{' '}
-        <strong>premios por jornada</strong> (mejor pronóstico de la semana). Da a
-        todos algo que ganar aunque vayan últimos.
+        Un truco que funciona muy bien: un{' '}
+        <strong>reconocimiento por jornada</strong> (mejor pronóstico de la
+        semana). Da a todos algo que celebrar aunque vayan últimos. En un torneo
+        corto basta con anunciarlo en el chat; en una liga de nueve meses es lo
+        único que mantiene vivo a quien ya no pelea el primer puesto. Si el grupo
+        pasa de cuarenta personas, añade un cuarto y un quinto puesto.
       </p>
       <p>
-        Cómo cuadrar las dos cosas: reserva entre el 10% y el 25% del bote para
-        premios intermedios y reparte el resto entre los puestos finales. En un
-        torneo corto ese porcentaje puede ser bajo; en una liga de nueve meses
-        conviene subirlo, porque es lo único que mantiene vivo a quien ya no pelea
-        el primer puesto. Si el grupo pasa de cuarenta personas, añade un cuarto y
-        un quinto puesto.
-      </p>
-      <p>
-        El premio por jornada tampoco tiene que ser dinero: en una oficina o un club
-        funcionan igual las consumiciones o una camiseta, y además te ahorra mover
-        dinero cada semana. La{' '}
+        En una oficina o un club funcionan las consumiciones o una camiseta. La{' '}
         <Link href="/guias/porra-de-futbol-oficina">
           guía de la porra de oficina
         </Link>{' '}
-        entra más a fondo en los premios no monetarios. Y hay uno que cuesta cero y
+        entra más a fondo en este tipo de premios. Y hay uno que cuesta cero y
         vale mucho: el <strong>farolillo rojo</strong>. Nombrar al último da tanta
         conversación como nombrar al primero, y le da un motivo para seguir jugando
         a quien ya no tiene ninguno.
@@ -514,7 +503,7 @@ export default function Page() {
         </p>
       </div>
 
-      <h2>11. Cerrar el torneo y repartir</h2>
+      <h2>11. Cerrar el torneo y celebrar</h2>
       <p>
         El cierre se improvisa casi siempre, y es el momento del que la gente se
         acuerda cuando decide si se apunta a la siguiente.
@@ -523,11 +512,11 @@ export default function Page() {
         <li>
           <strong>Publica la clasificación final como provisional</strong> y da 24 o
           48 horas para revisar errores. Si hay un partido mal puntuado, es ahora;
-          después del reparto ya no se arregla.
+          después de la entrega de premios ya no se arregla.
         </li>
         <li>
-          <strong>Confirma la tabla y paga rápido.</strong> Un organizador que tarda
-          dos semanas en repartir pierde la mitad del grupo para la siguiente
+          <strong>Confirma la tabla y celebra rápido.</strong> Un organizador que tarda
+          dos semanas en entregar el trofeo pierde la mitad del grupo para la siguiente
           edición.
         </li>
         <li>
@@ -546,15 +535,14 @@ export default function Page() {
       <ul>
         <li>Torneo elegido y fecha de inicio conocida por todos.</li>
         <li>Lista de participantes con fecha límite de inscripción.</li>
-        <li>Cuota fijada y método de pago único, con los datos escritos.</li>
+        <li>Premio simbólico decidido y anunciado.</li>
         <li>Reglamento publicado donde todos lo vean (los nueve puntos del paso 3).</li>
         <li>Sistema de puntos con un ejemplo numérico.</li>
         <li>Hora de cierre definida y, a ser posible, automática.</li>
         <li>Criterios de desempate en orden.</li>
-        <li>Reparto del bote en porcentajes, con la parte de premios intermedios.</li>
+        <li>Reconocimientos por puesto y por jornada.</li>
         <li>Qué pasa con aplazados, suspendidos y partidos no jugados.</li>
         <li>Sitio donde vive la clasificación y día en que se actualiza.</li>
-        <li>Lista de pagos visible y al día.</li>
         <li>Alguien designado para decidir lo imprevisto.</li>
       </ul>
 
@@ -563,11 +551,11 @@ export default function Page() {
         <li>Empezar sin las reglas escritas.</li>
         <li>Llevar los pronósticos a mano en una hoja de cálculo o por chat.</li>
         <li>No cerrar los pronósticos a tiempo.</li>
-        <li>Premiar solo al ganador.</li>
-        <li>Cobrar el bote a mitad del torneo.</li>
+        <li>Reconocer solo al ganador.</li>
+        <li>Meter dinero de por medio.</li>
         <li>Cambiar una regla con el torneo empezado.</li>
         <li>Elegir un torneo de nueve meses para la primera quiniela del grupo.</li>
-        <li>Tardar en repartir el premio final.</li>
+        <li>Tardar en entregar el premio final.</li>
       </ul>
 
       <h2>La misma quiniela, otros nombres</h2>
@@ -586,7 +574,7 @@ export default function Page() {
         <Link href="/guias/aplicacion-para-quinielas">
           aplicación para quinielas
         </Link>
-        : tú decides las reglas y reparte el bote, el resto va solo.
+        : tú decides las reglas y entregas el trofeo, el resto va solo.
       </p>
     </GuiaShell>
   );
