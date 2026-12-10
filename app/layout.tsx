@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Archivo_Black } from 'next/font/google';
 import { ThemeProvider } from 'next-themes';
 import './globals.css';
+import { AdPixels } from '@/components/tracking/AdPixels';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -166,6 +167,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         <script defer src="/_vercel/insights/script.js" />
+        {/* Meta Pixel + Google Ads (solo si hay IDs en el entorno). */}
+        <AdPixels />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrganization) }}

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BrandMark } from '@/components/BrandMark';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { AdsenseUnit } from '@/components/AdsenseUnit';
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, type FaqItem } from '@/lib/seo';
 
 /** El loader de AdSense vive en el layout raíz (todas las páginas). Aquí solo
@@ -86,14 +87,7 @@ export function GuiaShell({
             cuenta. Va DESPUÉS del contenido, nunca intercalado, para no
             estorbar la lectura (y porque Google penaliza lo contrario). */}
         {ADSENSE_CLIENT && ADSENSE_SLOT && (
-          <ins
-            className="adsbygoogle gu__ad"
-            style={{ display: 'block' }}
-            data-ad-client={ADSENSE_CLIENT}
-            data-ad-slot={ADSENSE_SLOT}
-            data-ad-format="auto"
-            data-full-width-responsive="true"
-          />
+          <AdsenseUnit client={ADSENSE_CLIENT} slot={ADSENSE_SLOT} className="gu__ad" />
         )}
 
         {cta && (

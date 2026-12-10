@@ -7,6 +7,7 @@ import { describeRules, rulesOf } from '@/lib/saas/scoring';
 import { PLANS, limitsFor } from '@/lib/saas/plans';
 import { formatDateTime } from '@/lib/format';
 import { UpgradeButton } from './UpgradeButton';
+import { TrackConversion } from '@/components/tracking/TrackConversion';
 import { ManageBillingButton } from './ManageBillingButton';
 import { SyncButton } from './SyncButton';
 import { PlayersManager } from './PlayersManager';
@@ -122,6 +123,18 @@ export default async function PanelPage({
 
         <TenantNav slug={tenant.slug} isAdmin />
 
+        {searchParams.upgraded && isOwner && (
+          <TrackConversion
+            event={{
+              name: 'purchase',
+              id: `${tenant.id}:${searchParams.upgraded}`,
+              value:
+                searchParams.upgraded === 'season'
+                  ? PLANS.PRO.season?.priceUsd ?? PLANS.PRO.priceUsd ?? 0
+                  : PLANS.PRO.priceUsd ?? 0,
+            }}
+          />
+        )}
         {searchParams.upgraded && (
           <p className="rounded-xl border border-accent/40 bg-accent/5 p-4 text-sm">
             ¡Listo! Tu plan <strong>Pro</strong> está activo. Ya tienes más jugadores,
@@ -152,6 +165,9 @@ export default async function PanelPage({
             </p>
             <ManageBillingButton slug={tenant.slug} />
           </section>
+        )}
+        {searchParams.nueva && isOwner && (
+          <TrackConversion event={{ name: 'lead', id: tenant.id }} />
         )}
         {searchParams.nueva && (
           <p className="rounded-xl border border-accent/40 bg-accent/5 p-4 text-sm">

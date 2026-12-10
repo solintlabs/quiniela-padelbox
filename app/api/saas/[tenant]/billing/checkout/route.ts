@@ -64,7 +64,7 @@ export async function POST(
       // tax_code en el producto; lo desactivamos por request para no bloquear
       // el checkout (nosotros no gestionamos impuestos automáticos).
       managed_payments: { enabled: false },
-      success_url: `${origin}/saas/${tenant.slug}/panel?upgraded=1`,
+      success_url: `${origin}/saas/${tenant.slug}/panel?upgraded=${season ? 'season' : 'monthly'}`,
       cancel_url: `${origin}/saas/${tenant.slug}/panel`,
     } as Stripe.Checkout.SessionCreateParams);
 
