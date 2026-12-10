@@ -30,6 +30,11 @@ export function buildTenantReminderEmail({
   url,
   unsubUrl,
 }: TenantReminderParams) {
+  // El nombre del club y los equipos los escribe el cliente: se escapan para
+  // que nadie pueda meter HTML (enlaces falsos) en correos que salen de
+  // nuestro dominio.
+  const tenantHtml = escapeHtml(tenantName);
+  const safeAccent = /^#[0-9a-fA-F]{3,8}$/.test(accentColor) ? accentColor : '#7BB800';
   const count = fixtures.length;
   const subject =
     count === 1
@@ -39,7 +44,7 @@ export function buildTenantReminderEmail({
   const list = fixtures
     .map(
       (f) =>
-        `<tr><td style="padding:8px 0;border-bottom:1px solid ${PALETTE.border};font-size:15px;color:${PALETTE.ink}">${f}</td></tr>`,
+        `<tr><td style="padding:8px 0;border-bottom:1px solid ${PALETTE.border};font-size:15px;color:${PALETTE.ink}">${escapeHtml(f)}</td></tr>`,
     )
     .join('');
 
@@ -47,7 +52,7 @@ export function buildTenantReminderEmail({
 <html lang="es"><body style="margin:0;padding:24px;background:${PALETTE.bg};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:${PALETTE.card};border:1px solid ${PALETTE.border};border-radius:14px;overflow:hidden">
     <tr><td style="padding:24px 24px 8px">
-      <p style="margin:0;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:${accentColor}">${tenantName}</p>
+      <p style="margin:0;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:${safeAccent}">${tenantHtml}</p>
       <h1 style="margin:6px 0 0;font-size:22px;line-height:1.25;color:${PALETTE.ink}">Tu quiniela cierra pronto</h1>
       <p style="margin:8px 0 0;font-size:15px;line-height:1.5;color:${PALETTE.muted}">
         Todavía no has pronosticado ${count === 1 ? 'este partido' : 'estos partidos'}. Si no lo haces antes del cierre, no sumas puntos.
@@ -57,7 +62,7 @@ export function buildTenantReminderEmail({
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${list}</table>
     </td></tr>
     <tr><td style="padding:20px 24px 26px" align="center">
-      <a href="${url}" style="display:inline-block;padding:13px 26px;border-radius:10px;background:${accentColor};color:${PALETTE.ink};font-weight:700;font-size:15px;text-decoration:none">Pronosticar ahora</a>
+      <a href="${url}" style="display:inline-block;padding:13px 26px;border-radius:10px;background:${safeAccent};color:${PALETTE.ink};font-weight:700;font-size:15px;text-decoration:none">Pronosticar ahora</a>
     </td></tr>
     <tr><td style="padding:0 24px 22px" align="center">
       <p style="margin:0;font-size:11px;color:${PALETTE.muted}">Quiniela gestionada con QuinielaBOX</p>
@@ -77,4 +82,8 @@ Pronostica aquí: ${url}
 ${unsubUrl ? `\nDejar de recibir estos avisos: ${unsubUrl}` : ''}`;
 
   return { subject, html, text };
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
 }
