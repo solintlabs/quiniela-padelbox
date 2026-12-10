@@ -3,6 +3,9 @@ import { prisma } from '@/lib/db';
 import { formatCurrency } from '@/lib/pool';
 
 export const metadata = {
+  // Página interna del club (cuota y pagos del Mundial 2026): fuera del
+  // índice para que no se confunda con el contenido público del sitio.
+  robots: { index: false, follow: false },
   title: 'Inscripción · Quiniela del Mundial 2026',
   description:
     'Inscríbete a la Quiniela PADELBOX × DELISH del Mundial 2026. Métodos de pago, cuota y cómo activar tu cuenta para empezar a pronosticar.',

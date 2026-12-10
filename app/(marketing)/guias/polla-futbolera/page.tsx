@@ -11,7 +11,7 @@ import '../guias.css';
  */
 const SLUG = 'polla-futbolera';
 const DESCRIPTION =
-  'Cómo armar una polla futbolera con tu grupo: reglas, puntos, desempates, partidos aplazados y cómo cobrar y repartir cuando el grupo está en varios países.';
+  'Cómo armar una polla futbolera con tu grupo: reglas, puntos, desempates, partidos aplazados, premios sin apuestas y cómo organizarla cuando el grupo está en varios países.';
 
 export const metadata: Metadata = {
   title: 'Polla futbolera: cómo armarla con tu grupo (guía + app gratis)',
@@ -35,15 +35,15 @@ const FAQ: FaqItem[] = [
   },
   {
     q: '¿Cómo se arma una polla futbolera paso a paso?',
-    a: 'Define quién juega y cuánto aporta cada uno, fija las reglas y los puntos antes del primer partido, cobra el bote por adelantado, recoge los pronósticos antes de que empiece cada juego y lleva la tabla actualizada. Con una app como QuinielaBOX los resultados, los puntos y la tabla se actualizan solos.',
+    a: 'Define quién juega y qué se lleva el ganador, fija las reglas y los puntos antes del primer partido, recoge los pronósticos antes de que empiece cada juego y lleva la tabla actualizada. Con una app como QuinielaBOX los resultados, los puntos y la tabla se actualizan solos.',
   },
   {
-    q: '¿Cuánto se cobra por participar en una polla?',
-    a: 'Lo que tu grupo pague sin pensarlo. Es preferible una cuota baja con mucha gente que una alta con pocos: el bote termina siendo parecido y hay más ambiente. Lo importante es cobrar antes del primer partido.',
+    q: '¿Qué premio se pone en una polla?',
+    a: 'Funciona mejor un premio simbólico que el grupo disfrute: un trofeo que pasa de mano en mano, la cena que invita el último, una camiseta o simplemente el título de campeón. Recomendamos no jugar dinero: una polla con apuestas puede estar regulada como juego de azar según el país, y además genera más discusiones que diversión.',
   },
   {
-    q: '¿Cómo se cobra y se reparte si los participantes están en varios países?',
-    a: 'Fija una sola moneda de referencia para la cuota y para los premios, y deja escrito que cada uno aporta su equivalente el día que paga. Deja dicho también quién asume la comisión de enviar dinero de un país a otro. Lo que no funciona es formar el bote en varias monedas sin referencia y repartirlo meses después.',
+    q: '¿Cómo se organiza si los participantes están en varios países?',
+    a: 'Cierra siempre los pronósticos al inicio de cada partido y nunca a una hora del día: así el cierre es el mismo instante para todos, vivan donde vivan. Si hay un premio físico, decide desde el principio cómo llega a quien vive lejos.',
   },
   {
     q: '¿Qué pasa si un partido se aplaza o se suspende?',
@@ -51,7 +51,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: '¿Hay una app gratis para llevar la polla?',
-    a: 'Sí. QuinielaBOX es gratis para grupos de hasta 15 jugadores: trae los resultados automáticamente, calcula los puntos y mantiene la tabla en vivo. El dinero del bote lo maneja el organizador por fuera, la app no toca pagos.',
+    a: 'Sí. QuinielaBOX es gratis para grupos de hasta 15 jugadores: trae los resultados automáticamente, calcula los puntos y mantiene la tabla en vivo. La app no maneja dinero ni apuestas: es un juego de pronósticos por puntos.',
   },
 ];
 
@@ -73,7 +73,8 @@ export default function Page() {
       <p>
         Una <strong>polla futbolera</strong> es un juego de pronósticos: cada
         participante predice los marcadores de los partidos y suma puntos según
-        lo que acierte. Al final, quien más puntos tiene se lleva el bote.
+        lo que acierte. Al final, quien más puntos tiene se queda con el título
+        de campeón (y el premio simbólico que el grupo haya acordado).
       </p>
       <p>
         Es lo mismo que en otros países llaman <strong>quiniela</strong> (México,
@@ -90,13 +91,13 @@ export default function Page() {
         <li>
           <strong>La polla de oficina</strong> es grande (20, 40, 80 personas),
           la gente se conoce poco y buena parte no ve fútbol. Necesita reglas
-          simples, cuota baja y un sitio público donde ver la tabla.
+          simples, un premio sencillo y un sitio público donde ver la tabla.
         </li>
         <li>
           <strong>La polla de familia o del grupo de pana</strong> es pequeña
           (8 a 15) y lo más probable es que la mitad viva fuera del país.
-          Aguanta reglas más finas, pero el problema se traslada al dinero:
-          cobrar y repartir entre gente que está en tres países distintos.
+          Aguanta reglas más finas, pero el reto es la distancia: coordinar
+          horarios entre gente que está en tres países distintos.
         </li>
       </ul>
 
@@ -141,28 +142,26 @@ export default function Page() {
         <Link href="/guias/como-organizar-una-quiniela">guía general de cómo organizar una quiniela</Link>.
       </p>
 
-      <h2>1. Define el grupo y la cuota</h2>
+      <h2>1. Define el grupo y el premio</h2>
       <p>
-        Dos números antes que nada: cuánta gente juega y cuánto pone cada uno.
+        Dos cosas antes que nada: cuánta gente juega y qué se lleva el ganador.
         Una polla entre amigos funciona con 8–15 personas; la de un club o una
         empresa, con 30–100.
       </p>
       <div className="gu__note">
         <p>
-          <strong>Consejo:</strong> pon una cuota que tu grupo pague sin pensarlo.
-          Si duele, la gente lo piensa y no entra. Con cuota baja y mucha gente el
-          bote sale igual de grande y hay más ambiente.
+          <strong>Consejo:</strong> elige un premio simbólico que le haga gracia
+          al grupo: un trofeo barato que pasa de campeón en campeón, la cena que
+          invita el último o el derecho a elegir el próximo torneo. Lo que
+          engancha es presumir en el chat, no el premio.
         </p>
       </div>
       <p>
-        Dos detalles que no suelen preverse. Uno:{' '}
-        <strong>el grupo crece solo</strong>. Si lo anuncias en el chat de la
-        oficina, el mensaje se reenvía y aparecen primos y cuñados. Eso es
-        bueno, pero pon un tope de participantes y una fecha de cierre de
-        inscripciones. Dos: la <strong>moneda</strong>. Si parte del grupo está
-        fuera del país, fija la cuota en una sola moneda de referencia y que
-        cada uno pague su equivalente el día que paga; si la fijas en bolívares
-        o en pesos y la gente paga en semanas distintas, el bote no cuadra.
+        Un detalle que no suele preverse: <strong>el grupo crece solo</strong>.
+        Si lo anuncias en el chat de la oficina, el mensaje se reenvía y
+        aparecen primos y cuñados. Eso es bueno, pero pon un tope de
+        participantes y una fecha de cierre de inscripciones, para que la tabla
+        arranque con todos a la vez.
       </p>
 
       <h2>2. Escribe las reglas antes del primer partido</h2>
@@ -194,7 +193,7 @@ export default function Page() {
           puntos.
         </li>
         <li>
-          <strong>Cómo se reparte el bote.</strong>
+          <strong>Qué premios hay</strong> y cuándo se entregan.
         </li>
         <li>
           <strong>Quién decide</strong> cuando pasa algo que las reglas no
@@ -215,8 +214,8 @@ export default function Page() {
           Quien acertó el campeón del torneo, si pusiste pronóstico de campeón.
         </li>
         <li>
-          Si siguen iguales, el premio se divide en partes iguales. No es una
-          derrota: es la salida más limpia.
+          Si siguen iguales, comparten el puesto. No es una derrota: es la
+          salida más limpia.
         </li>
       </ol>
       <div className="gu__note">
@@ -265,21 +264,22 @@ export default function Page() {
       <h2>El que se suma tarde</h2>
       <p>
         Siempre hay alguien que se entera en la tercera fecha. Déjalo entrar
-        —más gente es más bote y más ambiente—, pero no a una tabla que ya lleva
+        —más gente es más ambiente—, pero no a una tabla que ya lleva
         puntos corriendo. Las tres formas que se usan:
       </p>
       <ul>
         <li>
-          <strong>Cuota completa y 0 puntos</strong> en las fechas que se perdió.
-          Lo más limpio y lo más común. Dile de frente que empieza en
-          desventaja, para que no lo descubra en la tabla.
+          <strong>0 puntos</strong> en las fechas que se perdió. Lo más limpio
+          y lo más común. Dile de frente que empieza en desventaja, para que no
+          lo descubra en la tabla.
         </li>
         <li>
-          <strong>Cuota prorrateada y 0 puntos.</strong> Más justo con su
-          bolsillo, menos con el bote; sirve en grupos pequeños y de confianza.
+          <strong>Los puntos del último de la tabla</strong> en las fechas que
+          se perdió. Más amable con el recién llegado; sirve en grupos pequeños
+          y de confianza.
         </li>
         <li>
-          <strong>Solo al premio por fecha</strong>, fuera de la general. Es la
+          <strong>Solo a la tabla por fecha</strong>, fuera de la general. Es la
           mejor opción en torneos cortos, donde perderse dos fechas ya es
           irrecuperable.
         </li>
@@ -290,62 +290,52 @@ export default function Page() {
         deja de jugar a la semana.
       </p>
 
-      <h2>3. Cobra el bote antes de empezar</h2>
+      <h2>3. Que sea un juego, no una apuesta</h2>
       <p>
-        Quien paga después de ver cómo va la tabla, no paga. Cobra todo antes del
-        primer partido, deja los datos de pago escritos (transferencia, pago
-        móvil, Zelle, Nequi, efectivo… lo que uses en tu país) y lleva una lista
-        visible de quién ya puso.
+        La polla funciona mejor cuando lo que está en juego es el orgullo. En
+        cuanto entra dinero, cambian las conversaciones: aparecen las deudas,
+        los que pagan tarde y las sospechas sobre quién lleva las cuentas. Y en
+        muchos países una polla con apuestas puede considerarse juego de azar y
+        estar regulada, así que mejor no complicarse.
       </p>
 
-      <h3>Cómo llevar el registro de quién pagó sin discusiones</h3>
-      <p>
-        Esto desgasta al organizador más que los puntos. Tres cosas que evitan
-        casi todas las discusiones:
-      </p>
+      <h3>Premios que funcionan sin poner dinero</h3>
       <ul>
         <li>
-          <strong>Una lista pública</strong> con cada participante y si pagó o
-          no, fijada en el chat del grupo o en la app que uses. Lo que no puede
-          es vivir en tu cabeza ni en las notas de tu teléfono.
+          <strong>Un trofeo itinerante</strong>: una copa barata, un balón
+          firmado o cualquier objeto absurdo que pasa de campeón en campeón y
+          sale en la foto de cada temporada.
         </li>
         <li>
-          <strong>Anota fecha, monto, método y moneda</strong> de cada pago.
-          &ldquo;Juan pagó&rdquo; no te sirve en diciembre, cuando Juan dice que
-          pagó dos veces.
+          <strong>La cena o el café que invita el último</strong>. El castigo
+          simpático mantiene jugando a los de abajo tanto como el premio a los
+          de arriba.
         </li>
         <li>
-          <strong>Guarda los comprobantes aparte.</strong> Con uno pagando por
-          Zelle, otro por pago móvil, otro por Nequi y otro en efectivo, las
-          capturas son tu única defensa. Pídeselas al que paga.
+          <strong>Privilegios dentro del grupo</strong>: elegir el próximo
+          torneo, poner la foto del grupo durante una semana o decidir el
+          sistema de puntos de la siguiente polla.
         </li>
       </ul>
       <div className="gu__note">
         <p>
-          <strong>El dinero va siempre por fuera de cualquier aplicación.</strong>{' '}
-          Lo recoge y lo reparte una persona, como siempre se ha hecho. La app
-          lleva los puntos y la tabla; el bote es cosa del grupo.
+          <strong>QuinielaBOX no gestiona dinero ni apuestas.</strong> La app
+          lleva los pronósticos, los puntos y la tabla; es un juego entre
+          amigos, gratis para grupos pequeños.
         </p>
       </div>
 
       <h2>Cuando el grupo está repartido entre varios países</h2>
       <p>
         Es lo normal en una polla venezolana o colombiana: parte del grupo en el
-        país y el resto en Panamá, España, Estados Unidos o Chile. Tres
-        problemas, y los tres se resuelven con una frase escrita a tiempo.
+        país y el resto en Panamá, España, Estados Unidos o Chile. Dos
+        detalles, y los dos se resuelven con una frase escrita a tiempo.
       </p>
       <p>
-        <strong>La moneda.</strong> Una sola moneda de referencia para el bote y
-        para los premios, y cada uno aporta su equivalente el día que paga. Un
-        bote formado en tres monedas, en semanas distintas y sin referencia no se
-        puede repartir bien cuatro meses después: solo se puede discutir.
-      </p>
-      <p>
-        <strong>Las comisiones.</strong> Mandar dinero de un país a otro cuesta
-        algo. Dilo antes de cobrar: lo habitual es que cada uno asuma el costo de
-        enviar su cuota, y que el premio se entregue por el medio más barato para
-        el ganador, no para el organizador. Si nadie lo dice, la comisión se la
-        come el bote y el ganador recibe menos de lo anunciado.
+        <strong>El premio.</strong> Si es algo físico, decide desde el principio
+        cómo llega a quien vive lejos: un envío, una foto con el trofeo en la
+        próxima reunión o una videollamada de entrega. Si nadie lo decide, el
+        campeón que vive fuera se queda sin su momento.
       </p>
       <p>
         <strong>Los horarios.</strong> Un partido a las 3 de la tarde en Bogotá
@@ -356,35 +346,37 @@ export default function Page() {
         inicio del partido, nunca por una hora.
       </p>
 
-      <h2>4. Reparte para que nadie se desenganche</h2>
+      <h2>4. Reconoce a más de uno para que nadie se desenganche</h2>
       <p>
-        Si solo premias al primero, a mitad de torneo la mitad del grupo deja de
-        jugar porque ya no puede ganar. Un reparto que funciona:
+        Si solo celebras al primero, a mitad de torneo la mitad del grupo deja
+        de jugar porque ya no puede ganar. Un reparto de reconocimientos que
+        funciona:
       </p>
       <div className="gu__tableWrap">
         <table className="gu__table">
           <thead>
             <tr>
               <th>Puesto</th>
-              <th>Del bote</th>
+              <th>Reconocimiento</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>1º</td><td>60%</td></tr>
-            <tr><td>2º</td><td>30%</td></tr>
-            <tr><td>3º</td><td>10%</td></tr>
+            <tr><td>1º</td><td>Trofeo y título de campeón</td></tr>
+            <tr><td>2º</td><td>Elige el próximo torneo</td></tr>
+            <tr><td>3º</td><td>Mención de honor en el chat</td></tr>
+            <tr><td>Último</td><td>Invita el café</td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        Y guarda algo para <strong>premios por fecha</strong> (el mejor de la
-        jornada): así todos tienen algo que ganar cada semana.
+        Y añade un <strong>reconocimiento por fecha</strong> (el mejor de la
+        jornada): así todos tienen algo que celebrar cada semana.
       </p>
       <p>
-        En una polla de oficina de 40 personas o más, estira el reparto a cuatro
-        o cinco puestos: quedar cuarto después de cuatro meses es un logro. Si el
-        grupo es de ocho, al contrario: reparte entre dos, porque un tercer
-        premio sería calderilla.
+        En una polla de oficina de 40 personas o más, estira las menciones a
+        cuatro o cinco puestos: quedar cuarto después de cuatro meses es un
+        logro. Si el grupo es de ocho, al contrario: basta con el campeón y el
+        último.
       </p>
 
       <h2>Mantener viva la polla en la recta final</h2>
@@ -428,17 +420,17 @@ export default function Page() {
         Con una <Link href="/guias/aplicacion-para-quinielas">aplicación para quinielas</Link>{' '}
         los resultados entran solos, los puntos se calculan solos, los
         pronósticos quedan ocultos hasta el cierre y la tabla está siempre
-        actualizada. Tú solo repartes el bote al final.
+        actualizada. Tú solo entregas el trofeo al final.
       </p>
 
       <h2>Errores típicos del organizador</h2>
       <ul>
         <li>Empezar sin reglas escritas.</li>
         <li>Aceptar pronósticos después de que empiece el partido, aunque sea una sola vez: ya es jurisprudencia.</li>
-        <li>Cobrar el bote a mitad del torneo, o no anotar quién pagó y cuánto.</li>
+        <li>Meter dinero de por medio: convierte un juego entre amigos en una fuente de deudas y discusiones.</li>
         <li>Dejar el desempate sin escribir y decidirlo cuando ya hay empate.</li>
-        <li>No fijar moneda de referencia con el grupo repartido en varios países.</li>
-        <li>Premiar solo al primer lugar en un torneo de meses.</li>
+        <li>Cerrar los pronósticos a una hora del día con el grupo repartido en varios países.</li>
+        <li>Reconocer solo al primer lugar en un torneo de meses.</li>
         <li>Dejar de publicar la tabla justo en la recta final.</li>
         <li>Llevar la tabla en Excel o por chat.</li>
       </ul>

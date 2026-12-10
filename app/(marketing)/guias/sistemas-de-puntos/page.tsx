@@ -232,7 +232,7 @@ export default function Page() {
       </div>
       <p>
         El 4-1 y el 2-0 valen lo mismo en el clásico y cosas distintas en el de
-        diferencia: quien dijo &quot;gana por dos&quot; cobra el doble que quien
+        diferencia: quien dijo &quot;gana por dos&quot; suma el doble que quien
         dijo &quot;gana por tres&quot;. El bonus de empate no cambia nada aquí
         porque el partido no acabó empatado.
       </p>
@@ -295,7 +295,7 @@ export default function Page() {
         Con todos los partidos valiendo igual, la fase de grupos reparte la mayor
         parte de los puntos solo porque tiene la mayor parte de los partidos.
         Alguien hace una primera semana enorme, saca quince puntos y, cuando
-        llegan las eliminatorias, no queda bote suficiente para alcanzarlo. La
+        llegan las eliminatorias, no quedan puntos suficientes para alcanzarlo. La
         solución estándar son los{' '}
         <strong>puntos crecientes por ronda</strong>: multiplicar la puntuación
         base según lo avanzada que esté la eliminatoria.
@@ -426,13 +426,13 @@ export default function Page() {
       </p>
       <p>
         Dos matices: para reducir olvidos el remedio es un aviso antes del
-        cierre, no una multa; y si hay dinero en juego, deja claro desde el
+        cierre, no una multa; y deja claro desde el
         principio que los partidos sin pronóstico no se rellenan después.
       </p>
 
       <h2>Desempates en la clasificación final</h2>
       <p>
-        Dos personas acaban con los mismos puntos y hay bote que repartir. Hay
+        Dos personas acaban con los mismos puntos y solo hay un trofeo. Hay
         que tenerlo decidido antes; discutirlo después es imposible. En el orden
         que recomendamos:
       </p>
@@ -452,8 +452,8 @@ export default function Page() {
           narrativo: se resuelve delante de todos, el mismo día.
         </li>
         <li>
-          <strong>Reparto a partes iguales.</strong> Si el bote se divide, es la
-          salida más pacífica.
+          <strong>Puesto compartido.</strong> Si siguen iguales, comparten el
+          título: es la salida más pacífica.
         </li>
       </ol>
       <p>
@@ -474,7 +474,7 @@ export default function Page() {
         </li>
         <li>
           <strong>Un bonus de campeón desproporcionado.</strong> Si vale más que
-          un torneo entero de aciertos, la quiniela es una apuesta única con cien
+          un torneo entero de aciertos, la quiniela es un pronóstico único con cien
           partidos de decoración.
         </li>
         <li>
@@ -502,7 +502,7 @@ export default function Page() {
         <strong>Recalcula desde el primer partido.</strong> Si aplicas las reglas
         nuevas solo a lo que queda, premias o castigas a la gente por el{' '}
         <em>orden</em> en que acertó, algo que nadie podía prever al rellenar:
-        quien clavó cinco marcadores en grupos los cobraría a precio antiguo y
+        quien clavó cinco marcadores en grupos los puntuaría a precio antiguo y
         quien los clave después, a precio nuevo. El procedimiento que funciona:
         anuncia el cambio, explica por qué, recalcula la clasificación completa y
         publica la tabla antes y después. Si llega con una jornada en juego,

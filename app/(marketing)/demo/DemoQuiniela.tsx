@@ -171,8 +171,8 @@ export function DemoQuiniela() {
 
       {tab === 'reglas' && (
         <div className="dq__rules">
-          <p><strong>Cuota:</strong> 10 € por jugador</p>
-          <p className="dq__muted">Cada club fija la suya y cómo se paga (transferencia, PayPal, efectivo…).</p>
+          <p><strong>Inscripción:</strong> gratis, con el enlace de invitación</p>
+          <p className="dq__muted">Se juega por puntos: QuinielaBOX no admite apuestas ni dinero entre jugadores.</p>
           <ul>
             <li>Marcador exacto: 3 pts</li>
             <li>Acertar el ganador: 1 pt</li>
@@ -183,7 +183,7 @@ export function DemoQuiniela() {
             Los puntos los decide el organizador: puedes premiar la diferencia de
             goles, los empates o subir el bonus del campeón.
           </p>
-          <p><strong>Premios:</strong> 🥇 60% del bote · 🥈 30% · 🥉 10%</p>
+          <p><strong>Premios:</strong> 🥇 trofeo del club · 🥈 elige el próximo torneo · 🥉 mención de honor</p>
         </div>
       )}
     </div>

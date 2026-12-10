@@ -11,7 +11,7 @@ import '../guias.css';
  */
 const SLUG = 'quiniela-de-laliga';
 const DESCRIPTION =
-  'Cómo montar la quiniela de LaLiga entre amigos y que aguante las 38 jornadas: cuota, puntos, premios por jornada y por tramos, clasificaciones paralelas, parones, intersemanales, partidos aplazados y cierres de viernes a lunes.';
+  'Cómo montar la quiniela de LaLiga entre amigos y que aguante las 38 jornadas: puntos, premios sin apuestas por jornada y por tramos, clasificaciones paralelas, parones, intersemanales, partidos aplazados y cierres de viernes a lunes.';
 
 export const metadata: Metadata = {
   title: 'Quiniela de LaLiga entre amigos: cómo montarla para toda la temporada',
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 const FAQ: FaqItem[] = [
   {
     q: '¿Cómo se hace una quiniela de LaLiga entre amigos?',
-    a: 'Reúne al grupo, fija una cuota por temporada, define los puntos antes de la primera jornada y recoge los pronósticos antes de cada partido. Con una app los resultados y la clasificación se actualizan solos durante las 38 jornadas.',
+    a: 'Reúne al grupo, decide los premios de la temporada, define los puntos antes de la primera jornada y recoge los pronósticos antes de cada partido. Con una app los resultados y la clasificación se actualizan solos durante las 38 jornadas.',
   },
   {
     q: '¿Hay que pronosticar los 380 partidos de la temporada?',
@@ -39,7 +39,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: '¿Cómo evito que la quiniela se muera a mitad de temporada?',
-    a: 'Reparte premios por jornada y por tramos además del premio final, y añade clasificaciones paralelas (mes, segunda vuelta) para que quien va último siga teniendo algo abierto. Un recordatorio antes de cada cierre remata el trabajo: la mayoría de los abandonos empiezan con un olvido, no con una derrota.',
+    a: 'Reconoce al mejor de cada jornada y de cada tramo además del campeón final, y añade clasificaciones paralelas (mes, segunda vuelta) para que quien va último siga teniendo algo abierto. Un recordatorio antes de cada cierre remata el trabajo: la mayoría de los abandonos empiezan con un olvido, no con una derrota.',
   },
   {
     q: '¿Qué pasa si una jornada se juega de viernes a lunes?',
@@ -50,12 +50,12 @@ const FAQ: FaqItem[] = [
     a: 'Deja escrito desde el principio que un partido aplazado se puntúa cuando se juegue, con el pronóstico que ya estaba guardado, y que la jornada no se cierra hasta entonces. La alternativa es anular el partido para todos, que es más simple pero desactiva el único encuentro que quizá decidía la jornada.',
   },
   {
-    q: '¿Conviene cobrar toda la cuota de golpe o por tramos?',
-    a: 'De golpe al principio es menos trabajo para el organizador y evita perseguir pagos en enero, cuando ya nadie quiere hablar de dinero. Cobrar por tramos baja la barrera de entrada y permite que alguien se sume más tarde, pero obliga a reabrir el cobro tres veces.',
+    q: '¿Hay que poner dinero para que la quiniela de liga tenga emoción?',
+    a: 'No. Lo que engancha durante 38 jornadas es aparecer en el mensaje del lunes, no el importe. Un trofeo para el campeón, un reconocimiento por jornada y algo simbólico para el último funcionan igual, ahorran al organizador nueve meses de cobros y evitan que la quiniela se convierta en una apuesta, que en España puede entrar en terreno regulado.',
   },
   {
     q: '¿Se puede llevar la quiniela de la liga gratis?',
-    a: 'Sí. QuinielaBOX es gratis hasta 15 jugadores, con resultados automáticos de LaLiga y del resto de ligas, clasificación en vivo y recordatorios. El bote lo gestiona el organizador fuera de la app.',
+    a: 'Sí. QuinielaBOX es gratis hasta 15 jugadores, con resultados automáticos de LaLiga y del resto de ligas, clasificación en vivo y recordatorios. La app no gestiona dinero ni apuestas.',
   },
 ];
 
@@ -101,35 +101,31 @@ export default function Page() {
       </ul>
       <p>
         El resto de esta guía orbita alrededor del problema número uno: el
-        abandono a mitad de temporada. Todo lo demás (puntos, cuota, premios)
+        abandono a mitad de temporada. Todo lo demás (puntos, premios, tablas)
         existe para que en la jornada 30 sigan jugando los mismos que en la 1.
       </p>
 
-      <h2>1. La cuota: de golpe o por tramos</h2>
-      <h3>Cuota anual única, cobrada antes de la jornada 1</h3>
+      <h2>1. La temporada: entera o por tramos</h2>
+      <h3>Una sola competición de 38 jornadas</h3>
       <p>
-        Es la opción por defecto y la más cómoda. Una cantidad pequeña por
-        persona, cobrada entera al empezar: lo que importa es que entren todos,
-        no que el bote sea enorme. Si persigues el cobro antes de la primera
-        jornada, no vuelves a hablar de dinero hasta mayo. El inconveniente es
-        que la barrera de entrada es más alta justo cuando nadie sabe todavía si
-        la quiniela le va a gustar.
+        Es la opción por defecto y la más cómoda: todos se apuntan antes de la
+        jornada 1 y la clasificación general acumula hasta mayo. Lo que importa
+        es que entren todos desde el principio. El inconveniente es que, a mitad
+        de temporada, la general ya está decidida para la mayoría.
       </p>
-      <h3>Cuota por tramos</h3>
+      <h3>Temporada por tramos</h3>
       <p>
-        Dividir la temporada en tres bloques y cobrar al inicio de cada uno.
-        Baja la barrera de entrada, permite que alguien se sume más tarde sin
-        sentir que paga de más y da un punto de reenganche natural: al empezar un
-        tramo nuevo se vuelve a hablar de la quiniela. A cambio, el organizador
-        tiene que reabrir el cobro tres veces y arriesga que alguien no pague el
-        último tramo y se marche.
+        Dividir la temporada en tres bloques, cada uno con su propia
+        clasificación y su propio campeón. Permite que alguien se sume más tarde
+        sin empezar en desventaja y da un punto de reenganche natural: al
+        empezar un tramo nuevo se vuelve a hablar de la quiniela.
       </p>
       <div className="gu__note">
         <p>
-          <strong>Regla práctica:</strong> grupo de amigos consolidado, cuota
-          anual única. Grupo nuevo, de oficina o con gente que no se conoce
-          entre sí, mejor por tramos: ahí el riesgo no es el dinero, es que la
-          mitad no llegue a entrar.
+          <strong>Regla práctica:</strong> grupo de amigos consolidado,
+          temporada entera con tablas paralelas. Grupo nuevo, de oficina o con
+          gente que no se conoce entre sí, mejor por tramos: ahí el riesgo es
+          que la mitad no llegue a engancharse.
         </p>
       </div>
 
@@ -171,45 +167,43 @@ export default function Page() {
           <strong>Este es el consejo que más cambia una quiniela de liga.</strong>{' '}
           Un único premio final convierte la temporada en una carrera que se
           decide en diciembre: a partir de ahí, la mitad del grupo ya sabe que
-          no gana y deja de jugar. Reparte el bote en el tiempo y siempre habrá
-          algo abierto el domingo.
+          no gana y deja de jugar. Reparte los reconocimientos en el tiempo y
+          siempre habrá algo abierto el domingo.
         </p>
       </div>
       <p>
-        El reparto tiene tres niveles y cada uno resuelve un problema distinto.
-        El <strong>premio por jornada</strong> da un horizonte de una semana:
-        quien va decimoquinto sigue teniendo algo que ganar el próximo domingo.
-        El <strong>premio por tramo</strong> da un horizonte de dos o tres meses
-        y permite recuperarse, porque una mala racha en octubre no arruina el
-        tramo de primavera. Y el <strong>premio final</strong> es el que da
-        prestigio y hace que valga la pena ser regular nueve meses. Un reparto
-        que funciona en temporada larga:
+        Los premios tienen tres niveles y cada uno resuelve un problema
+        distinto. El <strong>premio por jornada</strong> da un horizonte de una
+        semana: quien va decimoquinto sigue teniendo algo que celebrar el
+        próximo domingo. El <strong>premio por tramo</strong> da un horizonte de
+        dos o tres meses y permite recuperarse, porque una mala racha en octubre
+        no arruina el tramo de primavera. Y el <strong>premio final</strong> es
+        el que da prestigio y hace que valga la pena ser regular nueve meses.
+        Ninguno necesita dinero:
       </p>
       <div className="gu__tableWrap">
         <table className="gu__table">
           <thead>
             <tr>
               <th>Concepto</th>
-              <th>Del bote</th>
+              <th>Premio que funciona</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>1º de la temporada</td><td>35%</td></tr>
-            <tr><td>2º de la temporada</td><td>15%</td></tr>
-            <tr><td>3º de la temporada</td><td>8%</td></tr>
-            <tr><td>Ganador de cada tramo (3 tramos)</td><td>18%</td></tr>
-            <tr><td>Mejor de cada jornada</td><td>20%</td></tr>
-            <tr><td>Reserva para desempates y sorpresas</td><td>4%</td></tr>
+            <tr><td>Campeón de la temporada</td><td>Trofeo itinerante y foto oficial</td></tr>
+            <tr><td>2º y 3º de la temporada</td><td>Eligen las reglas de la próxima temporada</td></tr>
+            <tr><td>Ganador de cada tramo</td><td>Le invitan a la cena de fin de tramo</td></tr>
+            <tr><td>Mejor de cada jornada</td><td>Nombre destacado en el mensaje del lunes</td></tr>
+            <tr><td>Último de la temporada</td><td>Organiza (y paga) el café de cierre</td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        Dos avisos sobre el premio por jornada. Primero: con grupos pequeños la
-        cantidad por jornada es casi simbólica, y no importa: lo que engancha es
-        el nombre en el mensaje del lunes, no el dinero. Segundo: define desde el
-        principio qué pasa si empatan varios en una jornada. Lo más limpio es
-        repartir a partes iguales; lo más divertido es acumular al bote de la
-        jornada siguiente, que genera jornadas con premio doble y recupera a gente
+        Dos avisos sobre el premio por jornada. Primero: lo que engancha es el
+        nombre en el mensaje del lunes, no el tamaño del premio. Segundo: define
+        desde el principio qué pasa si empatan varios en una jornada. Lo más
+        limpio es que compartan el reconocimiento; lo más divertido es declarar
+        la jornada desierta y que la siguiente valga doble, que recupera a gente
         que llevaba semanas desconectada.
       </p>
 
@@ -243,7 +237,7 @@ export default function Page() {
         </li>
       </ul>
       <p>
-        No hace falta que todas lleven premio en dinero. Que exista la tabla y
+        No hace falta que todas lleven premio. Que exista la tabla y
         que se publique cada semana ya cambia el comportamiento: la gente juega
         por aparecer en alguna lista.
       </p>
@@ -289,8 +283,8 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>Cerrar el tramo justo antes del parón</strong> y pagar el
-          premio durante el parón. El grupo habla de la quiniela precisamente
+          <strong>Cerrar el tramo justo antes del parón</strong> y celebrar al
+          ganador durante el parón. El grupo habla de la quiniela precisamente
           cuando no hay fútbol.
         </li>
         <li>
@@ -323,11 +317,11 @@ export default function Page() {
           <strong>Se puntúa cuando se juegue,</strong> con el pronóstico que ya
           estaba guardado, y la jornada queda abierta hasta entonces. Es lo más
           justo, porque nadie pierde el partido que había acertado, pero obliga a
-          retrasar el premio de esa jornada.
+          retrasar el ganador de esa jornada.
         </li>
         <li>
           <strong>El partido se anula para todos</strong> y la jornada se cierra
-          sin él. Es más simple y permite pagar el premio semanal a tiempo, a
+          sin él. Es más simple y permite anunciar al ganador semanal a tiempo, a
           costa de desactivar un encuentro que quizá era el que decidía la
           jornada.
         </li>
@@ -346,19 +340,18 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>Entra con cero puntos</strong> y paga cuota reducida en
-          proporción a lo que queda. No puede ganar la general, pero puede ganar
+          <strong>Entra con cero puntos.</strong> No puede ganar la general, pero puede ganar
           jornadas, tramos y las clasificaciones paralelas. Es la opción
           recomendada y la razón de más para tener esas tablas.
         </li>
         <li>
           <strong>Entra con la media del grupo</strong> en el momento de
-          incorporarse, pagando cuota completa. Mantiene su opción a la general y
+          incorporarse. Mantiene su opción a la general y
           no perjudica a nadie por arriba, pero sí altera la foto de la zona
           media.
         </li>
         <li>
-          <strong>Entra solo al tramo siguiente,</strong> si cobras por tramos.
+          <strong>Entra solo al tramo siguiente,</strong> si juegas por tramos.
           La más limpia de todas: el tramo es un torneo completo que empieza para
           todos a la vez.
         </li>
@@ -418,7 +411,7 @@ export default function Page() {
         <Link href="/guias/porra-de-futbol-oficina">
           guía de porra de oficina
         </Link>{' '}
-        cubre lo específico de ese contexto: quién no debe gestionar el dinero,
+        cubre lo específico de ese contexto: quién no debe organizarla,
         cómo invitar sin presionar y cómo evitar que se convierta en un tema de
         recursos humanos.
       </p>
@@ -429,7 +422,7 @@ export default function Page() {
         decidida y la participación cae. Tres formas de que no lo sea: que el{' '}
         <strong>último tramo acabe en la última jornada</strong> y tenga premio
         propio, para que haya algo en juego hasta el final;{' '}
-        <strong>pagar rápido y en público</strong>, el mismo mes y con la lista
+        <strong>entregar los premios rápido y en público</strong>, el mismo mes y con la lista
         final puesta en el grupo, que es la mitad del motivo por el que la gente
         repite; y hacer el <strong>resumen de la temporada</strong> (quién ganó
         más jornadas, quién clavó más marcadores, quién no se dejó ninguna, el
@@ -437,9 +430,9 @@ export default function Page() {
       </p>
       <p>
         El momento de proponer la temporada siguiente es la semana en la que
-        pagas los premios, no agosto. Ahí el grupo está enganchado, se acuerda de
+        entregas los premios, no agosto. Ahí el grupo está enganchado, se acuerda de
         lo que pasó y se apunta sin que tengas que perseguir a nadie. Recoge
-        entonces lo que cambiarías: el sistema de puntos, el reparto del bote o
+        entonces lo que cambiarías: el sistema de puntos, los premios o
         el número de tramos. Las reglas de la temporada que viene se escriben
         mejor en mayo que en agosto.
       </p>

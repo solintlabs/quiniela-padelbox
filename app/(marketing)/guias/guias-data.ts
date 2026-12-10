@@ -10,7 +10,7 @@ export const GUIAS = [
     slug: 'penca-de-futbol',
     title: 'Penca de fútbol: cómo organizarla',
     excerpt:
-      'La penca uruguaya, paso a paso: puntaje, cierre de pronósticos, cobro del pozo y cómo evitar que muera a mitad de torneo.',
+      'La penca uruguaya, paso a paso: puntaje, cierre de pronósticos, desempates, premios sin plata y cómo evitar que muera a mitad de torneo.',
   },
   {
     slug: 'quiniela-de-laliga',
@@ -22,19 +22,19 @@ export const GUIAS = [
     slug: 'polla-futbolera',
     title: 'Polla futbolera: cómo armarla con tu grupo',
     excerpt:
-      'Así se llama la quiniela en Venezuela y Colombia. Reglas, cuota, reparto del bote y los errores que la matan a mitad de torneo.',
+      'Así se llama la quiniela en Venezuela y Colombia. Reglas, puntos, premios sin apuestas y los errores que la matan a mitad de torneo.',
   },
   {
     slug: 'prode-como-armarlo',
     title: 'Prode: cómo armarlo con tus amigos',
     excerpt:
-      'El prode argentino, paso a paso: puntaje, cierre de pronósticos, cobro del pozo y cómo evitar que muera en la planilla.',
+      'El prode argentino, paso a paso: puntaje, cierre de pronósticos, doble y triple, y cómo evitar que muera en la planilla.',
   },
   {
     slug: 'porra-de-futbol-oficina',
     title: 'La porra de fútbol de la oficina: cómo montarla',
     excerpt:
-      'Cuánto poner, qué reglas fijar y cómo repartir para que la porra del trabajo aguante las 38 jornadas.',
+      'Cómo proponerla, qué reglas fijar y qué premios poner (sin dinero) para que la porra del trabajo aguante las 38 jornadas.',
   },
   {
     slug: 'aplicacion-para-quinielas',
@@ -46,7 +46,7 @@ export const GUIAS = [
     slug: 'como-organizar-una-quiniela',
     title: 'Cómo organizar una quiniela de fútbol paso a paso',
     excerpt:
-      'Desde juntar a los participantes hasta repartir el bote: el guion completo para que no se te caiga a medio torneo.',
+      'Desde juntar a los participantes hasta entregar el trofeo: el guion completo para que no se te caiga a medio torneo.',
   },
   {
     slug: 'sistemas-de-puntos',

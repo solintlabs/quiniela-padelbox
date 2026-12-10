@@ -7,12 +7,12 @@ import './guias.css';
 export const metadata: Metadata = {
   title: 'Guías para organizar tu quiniela de fútbol',
   description:
-    'Cómo organizar una quiniela de fútbol: sistemas de puntos, reglas, cómo cobrar el bote y repartir premios. Guías prácticas para clubes, peñas y grupos de amigos.',
+    'Cómo organizar una quiniela de fútbol: sistemas de puntos, reglas, desempates y premios sin apuestas. Guías prácticas para clubes, peñas y grupos de amigos.',
   alternates: { canonical: '/guias' },
   openGraph: {
     title: 'Guías para organizar tu quiniela de fútbol',
     description:
-      'Sistemas de puntos, reglas, bote y premios. Todo lo que necesitas para montar una quiniela que funcione.',
+      'Sistemas de puntos, reglas, desempates y premios. Todo lo que necesitas para montar una quiniela que funcione.',
     type: 'website',
   },
 };
@@ -24,7 +24,7 @@ export default function GuiasPage() {
       <GuiaShell
         eyebrow="Guías"
         title="Cómo montar una quiniela que funcione"
-        lede="Lo que hemos aprendido organizando quinielas de verdad: reglas claras, puntos justos y un bote que nadie discute."
+        lede="Lo que hemos aprendido organizando quinielas de verdad: reglas claras, puntos justos y una clasificación que nadie discute."
         cta={false}
       >
         <p>
@@ -115,7 +115,7 @@ export default function GuiasPage() {
           <h2>¿Prefieres que lo haga la app?</h2>
           <p>
             QuinielaBOX se encarga de los resultados, los puntos y el ranking. Tú
-            solo repartes el bote.
+            solo entregas el trofeo.
           </p>
           <Link href="/saas/nueva" className="gu__btn">
             Crear mi quiniela gratis

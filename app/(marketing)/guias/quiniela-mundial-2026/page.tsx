@@ -40,7 +40,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: '¿Hasta cuándo se pueden admitir nuevos participantes?',
-    a: 'Lo limpio es cerrar inscripciones antes del primer partido. Quien entra con la fase de grupos empezada no ha arriesgado en los mismos partidos que el resto, y el pick de campeón ya se ha congelado para los demás. Si quieres dejar entrar a alguien más tarde, que sea sin acceso al bote principal.',
+    a: 'Lo limpio es cerrar inscripciones antes del primer partido. Quien entra con la fase de grupos empezada no ha arriesgado en los mismos partidos que el resto, y el pick de campeón ya se ha congelado para los demás. Si quieres dejar entrar a alguien más tarde, que compita solo en las clasificaciones por ronda, no en la general.',
   },
 ];
 
@@ -103,8 +103,8 @@ export default function Page() {
           puntos), la final puede darle la vuelta a la clasificación.
         </li>
         <li>
-          <strong>Premios por jornada.</strong> Guarda una parte del bote para el
-          mejor de cada semana: da algo que ganar aunque vayas último.
+          <strong>Reconocimiento por jornada.</strong> Destaca al mejor de cada
+          semana: da algo que celebrar aunque vayas último.
         </li>
         <li>
           <strong>Más peso a las eliminatorias.</strong> Puedes doblar los puntos a
@@ -310,11 +310,11 @@ export default function Page() {
       <h2>Premios por fase para que nadie desconecte</h2>
       <p>
         Los multiplicadores arreglan el reparto de puntos, pero no el problema
-        emocional: a mitad de torneo, quien va decimoquinto sabe que no gana el bote.
-        La solución es que el bote no sea un único premio al final. Reserva una parte
-        para premios parciales y anúncialos desde el primer día: la mayor parte para
-        la clasificación final, una porción para el mejor de la fase de grupos y otra
-        repartida entre los mejores de cada ronda eliminatoria.
+        emocional: a mitad de torneo, quien va decimoquinto sabe que no gana la
+        general. La solución es que no haya un único premio al final. Anuncia
+        desde el primer día premios parciales: el trofeo para la clasificación
+        final, un reconocimiento para el mejor de la fase de grupos y otro para
+        los mejores de cada ronda eliminatoria.
       </p>
       <ul>
         <li>
@@ -327,15 +327,15 @@ export default function Page() {
           exactos y, si siguen iguales, mejor posición en la general).
         </li>
         <li>
-          <strong>Premios que no son dinero.</strong> En quinielas de oficina o de
-          club funcionan igual: la invitación de la semana, un detalle del
+          <strong>Premios simbólicos, sin apuestas.</strong> En quinielas de
+          amigos, de oficina o de club funcionan mejor que el dinero: la invitación de la semana, un detalle del
           patrocinador o simplemente aparecer destacado.
         </li>
       </ul>
       <div className="gu__note">
         <p>
-          <strong>Cierra las cuentas antes de empezar, no después.</strong> Deja
-          escrito el porcentaje exacto de cada premio y quién custodia el dinero. Un
+          <strong>Cierra los premios antes de empezar, no después.</strong> Deja
+          escrito qué se lleva cada puesto y quién lo entrega. Un
           torneo que dura semanas da tiempo de sobra a que se olvide lo que se dijo
           de palabra el primer día.
         </p>
@@ -349,15 +349,15 @@ export default function Page() {
       </p>
       <ol>
         <li>
-          <strong>Semanas antes: escribe reglas y reparto.</strong> Puntos,
+          <strong>Semanas antes: escribe reglas y premios.</strong> Puntos,
           multiplicadores, bonus de campeón, qué pasa con los pronósticos vacíos,
           premios por fase y desempates. Es el documento que vas a enlazar cada vez
           que alguien pregunte.
         </li>
         <li>
-          <strong>Después: abre inscripciones y cobra.</strong> Cobrar por adelantado
-          no es desconfianza, es evitar la única discusión que de verdad rompe
-          grupos.
+          <strong>Después: abre inscripciones.</strong> Con un enlace de
+          invitación único, para que nadie se apunte por cuatro canales
+          distintos.
         </li>
         <li>
           <strong>Días antes del inicio: recuerda el pick de campeón.</strong> Es lo
@@ -377,7 +377,7 @@ export default function Page() {
       <p>
         Multiplica participantes por partidos pronosticados y salen miles de celdas
         que hay que comparar con el marcador real: no solo es lento, es que introduce
-        errores, y un error de puntuación en una quiniela con dinero de por medio es
+        errores, y un error de puntuación en la recta final de una quiniela es
         la clase de problema que nadie quiere mediar. A eso se añaden las tres cosas
         que una hoja de cálculo no sabe hacer: cerrar un partido al pitido inicial,
         aplicar un multiplicador distinto por ronda y recalcular la clasificación
