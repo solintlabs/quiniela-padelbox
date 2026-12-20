@@ -4,7 +4,7 @@ import {C, display, useUnit} from '../theme';
 import {Background, Caption, Card, Center, StepLabel, press, useIn} from '../components/ui';
 import type {Content, Team} from '../content';
 
-const Badge: React.FC<{t: Team; size: number}> = ({t, size}) => (
+export const Badge: React.FC<{t: Team; size: number}> = ({t, size}) => (
   <div
     style={{
       width: size,
@@ -145,7 +145,7 @@ export const Predict: React.FC<{c: Content; bare?: boolean}> = ({c, bare}) => {
           </Card>
         </div>
       </Center>
-      {!bare && vertical && <Caption delay={14}>Dos toques por partido</Caption>}
+      {!bare && vertical && <Caption delay={14}>{c.captions.predict}</Caption>}
     </Background>
   );
 };
@@ -224,7 +224,7 @@ export const Result: React.FC<{c: Content; bare?: boolean}> = ({c, bare}) => {
           </div>
         </div>
       </Center>
-      {!bare && vertical && <Caption delay={40}>Sin hojas de cálculo</Caption>}
+      {!bare && vertical && <Caption delay={40}>{c.captions.result}</Caption>}
     </Background>
   );
 };

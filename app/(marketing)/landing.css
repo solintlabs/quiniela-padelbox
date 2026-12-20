@@ -493,3 +493,51 @@
 @media (prefers-reduced-motion: reduce) {
   .lz .floater { opacity: 1; animation: none; }
 }
+
+/* Cinta de ligas del hero (se desliza sola). */
+.lz .hero__copy { min-width: 0; }
+.lz .ticker { overflow: hidden; margin-top: .2rem; max-width: min(36rem, 100%); min-width: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.lz .ticker__track { display: flex; width: max-content; animation: lz-ticker 38s linear infinite; }
+.lz .ticker__set { display: flex; gap: .55rem; padding-right: .55rem; }
+.lz .ticker__item { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap;
+  padding: .38rem .8rem .38rem .45rem; border-radius: 999px; font-size: .86rem; font-weight: 600;
+  background: rgb(10 10 10 / .55); border: 1px solid rgb(255 255 255 / .14); color: #EAF3E0; }
+.lz .ticker__item svg { width: 20px; height: 20px; flex: none; }
+.lz .ticker:hover .ticker__track { animation-play-state: paused; }
+@keyframes lz-ticker { to { transform: translateX(-50%); } }
+
+/* Deportes. */
+.lz .sports { display: grid; gap: 1rem; margin-top: 2.2rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.lz .sport { position: relative; display: flex; flex-direction: column; gap: .55rem; padding: 1.4rem 1.3rem;
+  border: 1px solid var(--rule); border-radius: 1.1rem; background: var(--surface);
+  transition: transform .35s cubic-bezier(.2,.8,.3,1), border-color .3s; }
+.lz .sport:hover { transform: translateY(-4px); border-color: var(--lime); }
+.lz .sport__i { width: 46px; height: 46px; transition: transform .6s cubic-bezier(.2,.8,.3,1); }
+.lz .sport:hover .sport__i { transform: rotate(-24deg) scale(1.08); }
+.lz .sport__leagues { font-size: var(--s--1); color: var(--soft); }
+.lz .sport__mode { margin-top: auto; align-self: flex-start; font-family: var(--mono); font-size: .72rem;
+  text-transform: uppercase; letter-spacing: .12em; color: var(--lime); }
+
+/* Modos de juego. */
+.lz .modes { display: grid; gap: 1.2rem; margin-top: 2.2rem; }
+@media (min-width: 820px) { .lz .modes { grid-template-columns: repeat(3, 1fr); } }
+.lz .mode { display: flex; flex-direction: column; gap: .6rem; }
+.lz .mode__clip { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 1.1rem;
+  background: #0A0A0A; border: 1px solid var(--rule); margin-bottom: .5rem; }
+.lz .mode__tag { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .14em; color: var(--lime); }
+.lz .mode p { font-size: var(--s--1); color: var(--soft); }
+
+/* Para quién. */
+.lz .who { display: grid; gap: 1px; margin-top: 2.2rem; background: var(--rule); border: 1px solid var(--rule); }
+@media (min-width: 720px) { .lz .who { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1040px) { .lz .who { grid-template-columns: repeat(4, 1fr); } }
+.lz .who__card { background: var(--paper); padding: 1.6rem 1.4rem; display: flex; flex-direction: column; gap: .6rem; }
+.lz .who__card p { font-size: var(--s--1); color: var(--soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lz .ticker__track { animation: none; flex-wrap: wrap; width: auto; }
+  .lz .ticker__set + .ticker__set { display: none; }
+  .lz .ticker__set { flex-wrap: wrap; }
+}

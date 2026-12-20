@@ -101,7 +101,7 @@ export const Create: React.FC<{c: Content; bare?: boolean}> = ({c, bare}) => {
           </Card>
         </div>
       </Center>
-      {!bare && vertical && <Caption delay={12}>Lista en un minuto</Caption>}
+      {!bare && vertical && <Caption delay={12}>{c.captions.create}</Caption>}
     </Background>
   );
 };

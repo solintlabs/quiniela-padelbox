@@ -10,6 +10,7 @@ import {Invite} from './scenes/Invite';
 import {Predict, Result} from './scenes/Match';
 import {Table} from './scenes/Table';
 import {Outro} from './scenes/Outro';
+import {Pickem, Survivor} from './scenes/Modes';
 
 export type ExplainerProps = {variant: Variant};
 
@@ -54,9 +55,9 @@ export const Explainer: React.FC<ExplainerProps> = ({variant}) => {
 };
 
 /** Bucle corto para las tarjetas de "Cómo funciona": entra y sale en negro. */
-export type LoopProps = {variant: Variant; scene: 'crea' | 'invita' | 'juega' | 'tabla'};
+export type LoopProps = {variant: Variant; scene: 'crea' | 'invita' | 'juega' | 'tabla' | 'pickem' | 'survivor'};
 
-export const LOOP_FRAMES = {crea: 120, invita: 100, juega: 190, tabla: 120};
+export const LOOP_FRAMES = {crea: 120, invita: 100, juega: 190, tabla: 120, pickem: 170, survivor: 150};
 
 export const StepLoop: React.FC<LoopProps> = ({variant, scene}) => {
   const frame = useCurrentFrame();
@@ -70,6 +71,8 @@ export const StepLoop: React.FC<LoopProps> = ({variant, scene}) => {
         {scene === 'crea' && <Create c={c} bare />}
         {scene === 'invita' && <Invite c={c} bare />}
         {scene === 'tabla' && <Table c={c} bare />}
+        {scene === 'pickem' && <Pickem />}
+        {scene === 'survivor' && <Survivor />}
         {scene === 'juega' && (
           <TransitionSeries>
             <TransitionSeries.Sequence durationInFrames={100}>

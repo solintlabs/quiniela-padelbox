@@ -225,14 +225,15 @@ export const SportIcon: React.FC<{kind: SportKind; size: number}> = ({kind, size
           </g>
         </svg>
       );
-    case 'tennis':
+    case 'hockey':
       return (
         <svg viewBox="0 0 100 100" {...s}>
-          <circle cx="50" cy="50" r="46" fill={C.lime} />
-          <g stroke={C.ink} strokeWidth="5" fill="none">
-            <path d="M10 30 Q50 50 10 72" />
-            <path d="M90 30 Q50 50 90 72" />
+          <circle cx="50" cy="50" r="46" fill="#5AA9E6" />
+          <g stroke={C.ink} strokeWidth="7" strokeLinecap="round" fill="none">
+            <path d="M30 20 L52 70 Q55 76 62 76 L74 76" />
+            <path d="M70 20 L48 70 Q45 76 38 76 L26 76" />
           </g>
+          <ellipse cx="50" cy="84" rx="10" ry="4" fill={C.bg} />
         </svg>
       );
   }

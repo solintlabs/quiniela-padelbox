@@ -87,7 +87,7 @@ export const Table: React.FC<{c: Content; bare?: boolean}> = ({c, bare}) => {
           </Card>
         </div>
       </Center>
-      {!bare && vertical && <Caption delay={40}>La tabla se mueve sola</Caption>}
+      {!bare && vertical && <Caption delay={40}>{c.captions.table}</Caption>}
     </Background>
   );
 };

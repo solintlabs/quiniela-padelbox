@@ -9,34 +9,35 @@ import { PLANS } from '@/lib/saas/plans';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { BrandMark } from '@/components/BrandMark';
 import { LandingFX } from './LandingFX';
-import { ScoringDemo } from './ScoringDemo';
+import { SportGlyph, type Glyph } from './SportGlyph';
 import { Assistant } from './Assistant';
 import { LeadForm } from './LeadForm';
 
 export const metadata: Metadata = {
-  title: 'La aplicación para quinielas de fútbol — crea la de tu grupo gratis',
+  title: 'App de quinielas y pronósticos deportivos: fútbol, NFL, NBA y más — gratis',
   description:
-    'Aplicación para quinielas de fútbol (web + iOS + Android): crea la quiniela, prode, penca o polla de tu comunidad en minutos. Resultados y puntos automáticos, ranking en vivo y reglas a tu medida. Gratis para empezar.',
+    'Crea la quiniela de tu grupo de fútbol, NFL, NBA, MLB, NHL o NCAA: marcador exacto, pick\'em con confianza o survivor. Resultados y tabla automáticos, web + iOS + Android. Gratis para empezar.',
   keywords: [
     'quiniela', 'prode', 'penca', 'polla de fútbol', 'porra de fútbol', 'boliche',
     'quiniela de fútbol', 'crear quiniela', 'quiniela entre amigos', 'quiniela del club',
     'app de quinielas', 'pronósticos de fútbol', 'quiniela mundial', 'quiniela online',
+    'quiniela nfl', 'pick em nfl', 'survivor pool', 'quiniela nba', 'pronósticos deportivos', 'quiniela mlb',
   ],
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     locale: 'es_ES',
     siteName: 'QuinielaBOX',
-    title: 'Lanza tu quiniela de fútbol · QuinielaBOX',
+    title: 'Quinielas de fútbol, NFL, NBA y más · QuinielaBOX',
     description:
-      'App de quinielas para tu comunidad: iOS + Android, ranking en vivo, puntuación configurable y premios. Gratis para empezar.',
+      'Quiniela, pick\'em o survivor para tu grupo, del deporte que quieras. iOS + Android, tabla en vivo. Gratis para empezar.',
     url: '/',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'QuinielaBOX' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Lanza tu quiniela de fútbol · QuinielaBOX',
-    description: 'App de quinielas para tu comunidad. iOS + Android, gratis para empezar.',
+    title: 'Quinielas de fútbol, NFL, NBA y más · QuinielaBOX',
+    description: 'Quinielas de fútbol, NFL, NBA, MLB y NHL para tu grupo. iOS + Android, gratis.',
   },
 };
 
@@ -47,7 +48,7 @@ const jsonLdProduct = {
   applicationCategory: 'SportsApplication',
   operatingSystem: 'Web, iOS, Android',
   description:
-    'App para crear quinielas de fútbol con tu comunidad: ranking en vivo, puntuación configurable, app móvil iOS + Android y premios.',
+    'App para crear quinielas y pronósticos deportivos con tu grupo (fútbol, NFL, NBA, MLB, NHL, NCAA): marcador exacto, pick\'em y survivor, tabla en vivo, iOS + Android.',
   offers: {
     '@type': 'Offer',
     price: '0',
@@ -57,6 +58,24 @@ const jsonLdProduct = {
   },
   provider: { '@type': 'Organization', name: 'Solint', url: 'https://solint.cloud' },
 };
+
+
+/** Cinta de ligas del hero. */
+const TICKER: Array<[Glyph, string]> = [
+  ['soccer', 'Mundial'], ['football', 'NFL'], ['basketball', 'NBA'], ['soccer', 'Champions'],
+  ['baseball', 'MLB'], ['soccer', 'Liga MX'], ['hockey', 'NHL'], ['soccer', 'Premier'],
+  ['football', 'NCAA Football'], ['soccer', 'LaLiga'], ['basketball', 'WNBA'], ['soccer', 'MLS'],
+  ['soccer', 'Libertadores'], ['basketball', 'NCAA Basketball'], ['soccer', 'Serie A'],
+];
+
+/** Tarjetas de deportes: deben coincidir con lib/saas/sports.ts. */
+const SPORT_CARDS: Array<{ glyph: Glyph; name: string; leagues: string; mode: string }> = [
+  { glyph: 'soccer', name: 'Fútbol', leagues: 'Mundial, Champions, Premier, LaLiga, Liga MX, MLS, Libertadores y más de 200 ligas', mode: 'Marcador exacto o 1X2' },
+  { glyph: 'football', name: 'Fútbol americano', leagues: 'NFL y NCAA Football, con semanas y playoffs', mode: "Pick'em o survivor" },
+  { glyph: 'basketball', name: 'Baloncesto', leagues: 'NBA, WNBA y NCAA Basketball', mode: "Pick'em con confianza" },
+  { glyph: 'baseball', name: 'Béisbol', leagues: 'MLB, temporada y postemporada', mode: "Pick'em" },
+  { glyph: 'hockey', name: 'Hockey', leagues: 'NHL, temporada y playoffs', mode: "Pick'em" },
+];
 
 /**
  * Marca de la landing. Delega en BrandMark (fuente única) para que el logo sea
@@ -127,7 +146,7 @@ function planFeatures(limits: (typeof PLANS)['FREE']['limits']): string[] {
   const comps = limits.maxCompetitions === Number.POSITIVE_INFINITY
     ? 'Competencias ilimitadas'
     : `${limits.maxCompetitions} competencia${limits.maxCompetitions === 1 ? '' : 's'} a la vez`;
-  const catalog = limits.espnCatalog ? 'Catálogo de 221 ligas' : 'Partidos a mano o por CSV';
+  const catalog = limits.espnCatalog ? 'Todos los deportes y ligas' : 'Partidos a mano o por CSV';
   const ads = limits.showsAds ? 'Con anuncios' : 'Sin anuncios';
   const brand = limits.removeBranding ? 'Sin marca ajena (white-label)' : 'Con marca QuinielaBOX';
   return [players, comps, catalog, ads, brand];
@@ -157,7 +176,7 @@ function Plans() {
       tag: 'Recomendado',
       big: `$${season.priceUsd}`,
       sub: 'pago único · todo el torneo',
-      desc: 'Un pago y listo: cubre el Mundial (o tu liga) de principio a fin.',
+      desc: 'Un pago y listo: cubre toda la temporada de tu liga o torneo.',
       feats: planFeatures(PLANS.PRO.limits),
       cta: 'Elegir Temporada',
       href: '/saas/nueva',
@@ -264,13 +283,12 @@ export default async function LandingPage() {
             </span>
           </a>
           <nav>
+            <a href="#deportes">Deportes</a>
+            <a href="#modos">Modos de juego</a>
+            <a href="#como">Cómo funciona</a>
+            <a href="#precios">Precios</a>
             <Link href="/demo">Demo</Link>
             <Link href="/guias">Guías</Link>
-            <Link href="/acerca">Acerca de</Link>
-            <a href="#juegos">Juegos</a>
-            <a href="#reglas">Reglas</a>
-            <a href="#app">La app</a>
-            <a href="#precios">Precios</a>
             <a href="#contacto">Contacto</a>
           </nav>
           <div className="lz-top__cta">
@@ -285,35 +303,36 @@ export default async function LandingPage() {
       <section className="stadium hero" id="descargar">
         <div className="wrap hero__grid">
           <div className="hero__copy">
-            <p className="eyebrow rise"><Ball /> La quiniela de fútbol de tu comunidad</p>
-            <h1 className="rise">El fútbol<br />se vive mejor<em>en quiniela</em></h1>
+            <p className="eyebrow rise"><Ball /> Quinielas y pronósticos con tu gente</p>
+            <h1 className="rise">Pronostica<br />con los tuyos<em>cualquier deporte</em></h1>
             <p className="lede rise">
-              Pronostica los partidos, compite con tu gente y sube en la tabla jornada a jornada.
-              Del Mundial a tu liga de siempre, y gratis para empezar.
+              Fútbol, NFL, NBA, MLB, NHL y NCAA. Crea una quiniela, un pick&apos;em o un survivor
+              para tu grupo en un minuto: los resultados entran solos y la tabla se mueve sola.
             </p>
-            <p className="hero__syn rise">
-              Le dicen quiniela, prode, penca, polla o porra — da igual cómo la llames en tu país.
-            </p>
+            <div className="ticker rise" aria-label="Deportes y ligas disponibles">
+              <div className="ticker__track">
+                {[0, 1].map((dup) => (
+                  <span className="ticker__set" key={dup} aria-hidden={dup === 1}>
+                    {TICKER.map(([g, name]) => (
+                      <span className="ticker__item" key={name}><SportGlyph kind={g} />{name}</span>
+                    ))}
+                  </span>
+                ))}
+              </div>
+            </div>
             <div className="hero__cta rise">
               <Link className="btn btn--solid btn--lg" href="/saas/nueva">
                 Crea tu quiniela gratis
                 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </Link>
-              {/* Una sola llamada a "ver el producto": la demo jugable. El tour
-                  de capturas (DemoTour) confundía al estar al lado. */}
-              <Link className="btn" href="/demo">
-                Probar demo en vivo
-              </Link>
+              <a className="btn" href="#video">Ver cómo funciona</a>
             </div>
             <div className="hero__stores rise">
               <span className="hero__stores-label">O descárgala en tu móvil:</span>
               <Stores />
             </div>
-            <div className="rating rise">
-              Web, iPhone y Android · gratis hasta 15 jugadores
-            </div>
-            <p className="hero__enter rise">
-              ¿Ya tienes cuenta? <Link href="/login">Entra a tu quiniela →</Link>
+            <p className="hero__syn rise">
+              Web, iPhone y Android · gratis hasta 15 jugadores · ¿ya tienes cuenta? <Link href="/login">Entra →</Link>
             </p>
           </div>
           <div className="stage rise">
@@ -322,7 +341,7 @@ export default async function LandingPage() {
             <div className="floaters" aria-hidden="true">
               <span className="floater floater--a"><b>+5</b> Marcador exacto</span>
               <span className="floater floater--b"><b>↑ 1º</b> Subes en la tabla</span>
-              <span className="floater floater--c"><b>12</b> amigos dentro</span>
+              <span className="floater floater--c"><b>3</b> siguen vivos</span>
             </div>
           </div>
         </div>
@@ -331,141 +350,67 @@ export default async function LandingPage() {
       {/* CIFRAS */}
       <section className="wrap band band--tight">
         <div className="stats rise">
-          <div className="stat"><span className="stat__n" data-count="221">0</span><span className="stat__l">Competencias</span></div>
-          <div className="stat"><span className="stat__n" data-count="6192">0</span><span className="stat__l">Pronósticos jugados</span></div>
-          <div className="stat"><span className="stat__n" data-count="3">0</span><span className="stat__l">Idiomas</span></div>
+          <div className="stat"><span className="stat__n" data-count="5">0</span><span className="stat__l">Deportes</span></div>
+          <div className="stat"><span className="stat__n" data-count="228">0</span><span className="stat__l">Ligas y torneos</span></div>
+          <div className="stat"><span className="stat__n" data-count="3">0</span><span className="stat__l">Modos de juego</span></div>
           <div className="stat"><span className="stat__n">Gratis</span><span className="stat__l">Para empezar a jugar</span></div>
         </div>
       </section>
 
-      {/* VIDEO: CÓMO FUNCIONA EN 20 SEGUNDOS */}
+      {/* VIDEO */}
       <section className="wrap band" id="video">
         <p className="eyebrow rise"><Ball /> En 20 segundos</p>
-        <h2 className="rise">Así se juega<br />una quiniela</h2>
-        <p className="lede rise">Creas la quiniela, mandas el enlace, cada uno pone su marcador y la tabla se mueve sola.</p>
+        <h2 className="rise">Así se juega</h2>
+        <p className="lede rise">Creas la quiniela, mandas el enlace, cada uno hace su pronóstico y la tabla se actualiza sola.</p>
         <div className="reel rise">
           <MotionClip
             name="como-funciona"
-            label="Animación: crear una quiniela, invitar por enlace, pronosticar un partido, sumar puntos y subir en la tabla"
+            label="Animación: crear una quiniela de cualquier deporte, invitar por enlace, pronosticar, sumar puntos y subir en la tabla"
           />
         </div>
       </section>
 
-      {/* FEATURES */}
-      <section className="wrap band" id="features">
-        <p className="eyebrow rise"><Ball /> Todo lo que necesitas</p>
-        <h2 className="rise">Una quiniela<br />que juega sola</h2>
-        <p className="lede rise">Tú pones el marcador. Del resto —resultados, puntos y tabla— se encarga la app.</p>
-        <div className="feats rise">
-          <article className="feat">
-            <span className="feat__i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 16 0M4 12a8 8 0 0 0 16 0M12 4v16" /><circle cx="12" cy="12" r="2.4" /></svg></span>
-            <h3>Marcadores en vivo</h3>
-            <p>Los resultados entran solos desde 221 competencias. Tú no actualizas nada.</p>
-          </article>
-          <article className="feat">
-            <span className="feat__i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7" /><circle cx="18" cy="7" r="2.2" /><circle cx="15" cy="17" r="2.2" /></svg></span>
-            <h3>Puntuación a tu medida</h3>
-            <p>Tú decides cuánto vale cada acierto: marcador exacto, ganador, diferencia de goles…</p>
-          </article>
-          <article className="feat">
-            <span className="feat__i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v4a6 6 0 0 1-12 0z" /><path d="M6 5.5H3.4v1.4A3 3 0 0 0 6.4 10M18 5.5h2.6v1.4A3 3 0 0 1 17.6 10M12 14v3M8.5 20.5h7" /></svg></span>
-            <h3>Mención de campeón</h3>
-            <p>Bonus por acertar quién levanta la copa. Tu elección se congela al primer pitido.</p>
-          </article>
-          <article className="feat">
-            <span className="feat__i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" /></svg></span>
-            <h3>Tabla al instante</h3>
-            <p>El ranking se recalcula apenas termina el partido. Los empatados comparten puesto.</p>
-          </article>
-          <article className="feat">
-            <span className="feat__i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4" /><path d="M14 4h5v5M20 4l-8 8" /><path d="M20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6" /></svg></span>
-            <h3>Invita con un enlace</h3>
-            <p>Compartes el link por WhatsApp. Quien entra queda anotado. Sin instalar nada para probar.</p>
-          </article>
-          <article className="feat">
-            <span className="feat__i" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9z" /></svg></span>
-            <h3>221 competencias</h3>
-            <p>LaLiga, Premier, Champions, Libertadores, el Mundial… o la liga de tu barrio a mano.</p>
-          </article>
+      {/* DEPORTES */}
+      <section className="wrap band" id="deportes">
+        <p className="eyebrow rise"><Ball /> Deportes</p>
+        <h2 className="rise">Todos los deportes<br />que sigue tu grupo</h2>
+        <p className="lede rise">Calendario, marcadores en vivo y resultados oficiales, sin que tengas que cargar nada a mano.</p>
+        <div className="sports rise">
+          {SPORT_CARDS.map((s) => (
+            <article className="sport" key={s.name}>
+              <SportGlyph kind={s.glyph} className="sport__i" />
+              <h3>{s.name}</h3>
+              <p className="sport__leagues">{s.leagues}</p>
+              <span className="sport__mode">{s.mode}</span>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* JUEGOS */}
-      <section className="wrap band" id="juegos">
-        <p className="eyebrow rise"><Ball /> Nuestros juegos crean comunidad</p>
-        <h2 className="rise">A los fans les encanta<br />competir entre sí</h2>
-        <div className="games rise">
-          <article className="game">
-            <div className="gmock" aria-hidden="true">
-              <div className="grow grow--lit"><span className="pos pos--1">1</span><span className="nm">Pedrinho</span><span className="pts">243 pts</span></div>
-              <div className="grow"><span className="pos">2</span><span className="nm">Gustavo Helo</span><b>238</b></div>
-              <div className="gmatch"><span>🇺🇾 Uruguay</span><span className="sc">2 – 1</span><span className="aw">España 🇪🇸</span></div>
-              <div className="gmatch"><span>🇦🇷 Argentina</span><span className="sc">3 – 2</span><span className="aw">Austria 🇦🇹</span></div>
-            </div>
-            <div className="game__txt">
-              <h3>Quinielas, pollas, prodes</h3>
-              <p>Las competencias de predicciones que imagines para tu comunidad, con tu propio contenido, reglas y premios.</p>
-            </div>
+      {/* MODOS */}
+      <section className="wrap band" id="modos">
+        <p className="eyebrow rise"><Ball /> Modos de juego</p>
+        <h2 className="rise">Tres formas<br />de competir</h2>
+        <p className="lede rise">Eliges el modo al crear la quiniela. Cada uno engancha a un tipo de jugador distinto.</p>
+        <div className="modes rise">
+          <article className="mode">
+            <MotionClip className="mode__clip" name="modo-marcador" label="Animación: se pone el marcador de un partido y llegan 5 puntos por acertarlo" />
+            <span className="mode__tag">El clásico</span>
+            <h3>Marcador exacto</h3>
+            <p>Pones el resultado de cada partido. Acertarlo vale más que acertar solo el ganador, y tú decides cuántos puntos da cada acierto.</p>
           </article>
-          <article className="game">
-            <div className="gmock" aria-hidden="true">
-              <div className="gq">¿Quién metió más goles en Mundiales?</div>
-              <div className="gopt gopt--ok"><span>Miroslav Klose</span><span className="goals">16 goles</span></div>
-              <div className="gopt"><span>Ronaldo</span><span className="goals">15 goles</span></div>
-              <div className="gopt"><span>Gerd Müller</span><span className="goals">14 goles</span></div>
-            </div>
-            <div className="game__txt">
-              <h3>Trivias deportivas</h3>
-              <p>Los desafíos más divertidos para que tu comunidad aprenda, compita y demuestre quién es el verdadero experto.</p>
-            </div>
+          <article className="mode">
+            <MotionClip className="mode__clip" name="modo-pickem" label="Animación: se elige el ganador de cuatro partidos y se reparte la confianza 4, 3, 2 y 1" />
+            <span className="mode__tag">Ideal para NFL y NBA</span>
+            <h3>Pick&apos;em con confianza</h3>
+            <p>Eliges quién gana cada partido. Con confianza, repartes 4·3·2·1 y le das más peso a los partidos que ves más claros.</p>
           </article>
-          <article className="game">
-            <div className="gmock" aria-hidden="true">
-              <div className="grow"><span className="pos">⚔️</span><span className="nm">Survivor</span><span className="pts">Pronto</span></div>
-              <div className="grow"><span className="pos">🎱</span><span className="nm">Bingo deportivo</span><span className="pts">Pronto</span></div>
-              <div className="grow"><span className="pos">🧢</span><span className="nm">Fantasy</span><span className="pts">Pronto</span></div>
-            </div>
-            <div className="game__txt">
-              <span className="game__soon">En camino</span>
-              <h3>Vamos por más…</h3>
-              <p>Se vienen más juegos para los fans: Survivor, Bingo, Fantasy y más formas de competir con tu gente.</p>
-            </div>
+          <article className="mode">
+            <MotionClip className="mode__clip" name="modo-survivor" label="Animación: un equipo por semana; los jugadores que fallan quedan eliminados hasta que quedan 3" />
+            <span className="mode__tag">El más intenso</span>
+            <h3>Survivor</h3>
+            <p>Un equipo por semana y no puedes repetir. Si pierde, quedas fuera. Gana quien siga vivo al final.</p>
           </article>
-        </div>
-      </section>
-
-      {/* PUNTUACIÓN */}
-      <section className="wrap band" id="reglas">
-        <p className="eyebrow rise"><Ball /> Tus reglas</p>
-        <h2 className="rise">Tú decides<br />cuánto vale cada acierto</h2>
-        <p className="lede rise">¿En tu grupo el marcador exacto vale 5 y no 3? Cámbialo. Se ajusta desde tu panel y se aplica al instante.</p>
-        <div className="try">
-          <div className="rules rise">
-            <div className="rule"><span className="rule__p">5</span><span className="rule__t"><strong>Marcador exacto</strong><span>Acertar el resultado. Excluyente: no acumula parciales.</span></span></div>
-            <div className="rule"><span className="rule__p">2</span><span className="rule__t"><strong>Acertar el ganador</strong><span>El 1X2 de siempre.</span></span></div>
-            <div className="rule"><span className="rule__p">1</span><span className="rule__t"><strong>Diferencia de goles</strong><span>Pones 2–0 y termina 3–1. Sigue teniendo mérito.</span></span></div>
-            <div className="rule"><span className="rule__p">1</span><span className="rule__t"><strong>Goles de un equipo</strong><span>Por cada equipo cuyo marcador aciertes.</span></span></div>
-            <div className="rule"><span className="rule__p">3</span><span className="rule__t"><strong>Acertar un empate</strong><span>Extra opcional: es lo más difícil de clavar.</span></span></div>
-            <div className="rule"><span className="rule__p">25</span><span className="rule__t"><strong>Mención de campeón</strong><span>Bonus si aciertas quién gana el torneo.</span></span></div>
-          </div>
-          <ScoringDemo />
-        </div>
-      </section>
-
-      {/* LA APP */}
-      <section className="wrap band" id="app">
-        <p className="eyebrow rise"><Ball /> La app</p>
-        <h2 className="rise">Tus jugadores<br />la llevan encima</h2>
-        <p className="lede rise">Lo que ves aquí no es un montaje: es una quiniela real funcionando en el móvil de sus jugadores.</p>
-        <div className="shots">
-          <figure className="shot rise">
-            <Phone src="/demo/predecir.jpg" alt="Listado de partidos con botones más y menos para poner el marcador de cada equipo" />
-            <figcaption><span className="shot__t">El pronóstico</span><span className="shot__d">Dos botones por equipo. Se cierra solo al pitido inicial.</span></figcaption>
-          </figure>
-          <figure className="shot rise">
-            <Phone src="/demo/ranking.jpg" alt="Tabla de la quiniela con el jugador actual resaltado en su fila" />
-            <figcaption><span className="shot__t">La tabla</span><span className="shot__d">Se recalcula sola apenas termina el partido.</span></figcaption>
-          </figure>
         </div>
       </section>
 
@@ -474,71 +419,49 @@ export default async function LandingPage() {
         <p className="eyebrow rise"><Ball /> Cómo funciona</p>
         <h2 className="rise">Tu quiniela<br />en 3 pasos</h2>
         <div className="steps rise">
-          <article className="step"><MotionClip className="step__clip" name="paso-crea" label="Animación: se escribe el nombre de la quiniela y se eligen las competencias" /><span className="step__n">PASO <b>01</b></span><h3>Crea la quiniela</h3><p>Le pones nombre, eliges la competencia del catálogo y ajustas la puntuación a tu gusto.</p></article>
-          <article className="step"><MotionClip className="step__clip" name="paso-invita" label="Animación: se copia el enlace y van entrando los jugadores" /><span className="step__n">PASO <b>02</b></span><h3>Invita a tu gente</h3><p>Compartes un enlace por WhatsApp. Cada quien entra, se anota y elige su campeón.</p></article>
-          <article className="step"><MotionClip className="step__clip" name="paso-juega" label="Animación: se pone el marcador con los botones y al final del partido llegan los puntos" /><span className="step__n">PASO <b>03</b></span><h3>A competir</h3><p>Pronostican cada jornada. Los puntos se reparten al pitido final y la tabla se mueve sola.</p></article>
+          <article className="step"><MotionClip className="step__clip" name="paso-crea" label="Animación: se escribe el nombre de la quiniela y se eligen las ligas" /><span className="step__n">PASO <b>01</b></span><h3>Créala</h3><p>Le pones nombre, eliges deporte, liga y modo de juego. Los partidos se cargan solos.</p></article>
+          <article className="step"><MotionClip className="step__clip" name="paso-invita" label="Animación: se copia el enlace y van entrando los jugadores" /><span className="step__n">PASO <b>02</b></span><h3>Invita a tu gente</h3><p>Mandas un enlace por WhatsApp. Juegan desde la web o desde la app, sin instalar nada para probar.</p></article>
+          <article className="step"><MotionClip className="step__clip" name="paso-tabla" label="Animación: un jugador suma puntos y sube al primer puesto de la tabla" /><span className="step__n">PASO <b>03</b></span><h3>A competir</h3><p>Al terminar cada partido se reparten los puntos y la tabla se actualiza. Tú no calculas nada.</p></article>
         </div>
       </section>
 
-      {/* PREMIOS */}
-      <section className="wrap band" id="premios">
-        <p className="eyebrow rise"><Ball /> Premios</p>
-        <h2 className="rise">Juega por lo<br />que quieras</h2>
-        <div className="prize">
-          <article className="pcard rise">
-            <span className="pcard__k">Quinielas privadas</span>
-            <h3>Entre los tuyos</h3>
-            <p>Montas la quiniela con tus amigos y deciden entre ustedes qué se lleva quien gane. La app pone la tabla; lo demás, lo arreglan a su manera.</p>
-          </article>
-          <article className="pcard rise">
-            <span className="pcard__k">Quinielas de tu comunidad</span>
-            <h3>Con tus propios premios</h3>
-            <p>Cada club, negocio o grupo suma los premios que consiga de sus propios patrocinadores. Tú eliges qué está en juego cada temporada.</p>
-          </article>
+      {/* PARA QUIÉN */}
+      <section className="wrap band" id="para-quien">
+        <p className="eyebrow rise"><Ball /> Para quién</p>
+        <h2 className="rise">De tu grupo de amigos<br />a toda tu clientela</h2>
+        <div className="who rise">
+          <article className="who__card"><h3>Amigos y familia</h3><p>La quiniela de siempre, sin hojas de cálculo ni discusiones por los puntos.</p></article>
+          <article className="who__card"><h3>Oficinas</h3><p>Un juego que une a todo el equipo cada jornada, desde el móvil o el ordenador.</p></article>
+          <article className="who__card"><h3>Bares y negocios</h3><p>Tu quiniela con tu nombre para que los clientes vuelvan cada semana a ver la tabla.</p></article>
+          <article className="who__card"><h3>Clubes, medios y creadores</h3><p>Tu comunidad compitiendo con tu marca, sin anuncios y con soporte directo.</p></article>
+        </div>
+      </section>
+
+      {/* LA APP */}
+      <section className="wrap band" id="app">
+        <p className="eyebrow rise"><Ball /> La app</p>
+        <h2 className="rise">Tus jugadores<br />la llevan encima</h2>
+        <p className="lede rise">Una quiniela real funcionando en el móvil de sus jugadores, con avisos antes de cada partido.</p>
+        <div className="shots">
+          <figure className="shot rise">
+            <Phone src="/demo/predecir.jpg" alt="Listado de partidos con botones más y menos para poner el marcador de cada equipo" />
+            <figcaption><span className="shot__t">El pronóstico</span><span className="shot__d">Dos toques por partido. Se cierra solo al empezar.</span></figcaption>
+          </figure>
+          <figure className="shot rise">
+            <Phone src="/demo/ranking.jpg" alt="Tabla de la quiniela con el jugador actual resaltado en su fila" />
+            <figcaption><span className="shot__t">La tabla</span><span className="shot__d">Se actualiza sola al final de cada partido.</span></figcaption>
+          </figure>
         </div>
       </section>
 
       {/* PRECIOS */}
       <section className="wrap band" id="precios">
         <p className="eyebrow rise"><Ball /> Planes</p>
-        <h2 className="rise">Gratis para jugar.<br />De pago para clubes.</h2>
+        <h2 className="rise">Gratis para jugar.<br />Pro para crecer.</h2>
         <p className="lede rise">
-          Jugar siempre es gratis. Si tu club o negocio quiere más jugadores, más competencias
-          y quitar los anuncios, subes a Pro. El plan lo paga el organizador en la web; la app
-          nunca vende nada.
+          Jugar siempre es gratis. Si tu grupo crece o quieres quitar los anuncios, el organizador sube a Pro desde la web.
         </p>
         <Plans />
-        <p className="small rise" style={{ marginTop: '1.4rem' }}>
-          El nivel gratis muestra anuncios a tus jugadores. Pasar a Pro los quita y desbloquea el catálogo completo.
-        </p>
-      </section>
-
-      {/* LIGAS */}
-      <section className="wrap band" id="ligas">
-        <p className="eyebrow rise"><Ball /> El catálogo</p>
-        <h2 className="rise">221 competencias,<br />actualizadas solas</h2>
-        <p className="lede rise">Marcadores en vivo, calendario y tabla. Cuando termina el partido, los puntos ya están repartidos.</p>
-        <div className="chips rise">
-          <span className="chip chip--on">LaLiga</span><span className="chip chip--on">Premier League</span>
-          <span className="chip">Serie A</span><span className="chip">Bundesliga</span><span className="chip">Ligue 1</span>
-          <span className="chip chip--on">Liga MX</span><span className="chip">MLS</span>
-          <span className="chip chip--on">Libertadores</span><span className="chip">Copa América</span>
-          <span className="chip">Champions</span><span className="chip">Brasileirão</span>
-          <span className="chip">Liga Argentina</span><span className="chip">Concacaf</span>
-          <span className="chip">Mundial</span><span className="chip">+ 207 más</span>
-        </div>
-        <div className="tablewrap rise">
-          <table>
-            <caption>Así ve la tabla tu grupo</caption>
-            <thead><tr><th>#</th><th>Jugador</th><th style={{ textAlign: 'right' }}>Exactos</th><th style={{ textAlign: 'right' }}>Puntos</th></tr></thead>
-            <tbody>
-              <tr className="me"><td className="n">1</td><td>Tú</td><td className="n">5</td><td className="n">28</td></tr>
-              <tr><td className="n">2</td><td>Marta R.</td><td className="n">2</td><td className="n">19</td></tr>
-              <tr><td className="n">2</td><td>Javi</td><td className="n">2</td><td className="n">19</td></tr>
-              <tr><td className="n">4</td><td>Nico</td><td className="n">0</td><td className="n">15</td></tr>
-            </tbody>
-          </table>
-        </div>
       </section>
 
       {/* CONTACTO */}
@@ -547,11 +470,10 @@ export default async function LandingPage() {
         <div className="contact">
           <div className="contact__copy rise">
             <h2>¿Montamos<br />la de tu comunidad?</h2>
-            <p style={{ marginTop: '1.1rem' }}>Cuéntanos qué tienes en mente y te ayudamos a lanzarla. Clubes, negocios, medios o grupos de amigos: la armamos contigo.</p>
+            <p style={{ marginTop: '1.1rem' }}>Clubes, negocios, medios o grupos grandes: cuéntanos qué tienes en mente y la armamos contigo.</p>
             <ul className="contact__list">
               <li><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6" /></svg><span>Escríbenos a <b>info@solint.cloud</b></span></li>
               <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg><span>Te respondemos <b>en menos de 24 h</b></span></li>
-              <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg><span>Sin compromiso: primero <b>lo probamos juntos</b></span></li>
             </ul>
           </div>
           <div className="rise"><LeadForm /></div>
@@ -563,7 +485,7 @@ export default async function LandingPage() {
         <div className="wrap" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1.4rem' }}>
           <p className="eyebrow rise"><Ball /> Empieza hoy</p>
           <h2 className="rise">¿Jugamos?</h2>
-          <p className="lede rise">Tardas menos en crear tu quiniela que en discutir cuánto vale acertar un empate.</p>
+          <p className="lede rise">Tardas menos en crear tu quiniela que en discutir quién va a ganar.</p>
           <div className="rise">
             <Link className="btn btn--solid btn--lg" href="/saas/nueva">
               Crea tu quiniela gratis

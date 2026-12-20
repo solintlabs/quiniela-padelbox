@@ -102,7 +102,7 @@ export const Invite: React.FC<{c: Content; bare?: boolean}> = ({c, bare}) => {
           </div>
         </div>
       </Center>
-      {!bare && vertical && <Caption delay={14}>Un enlace por WhatsApp</Caption>}
+      {!bare && vertical && <Caption delay={14}>{c.captions.invite}</Caption>}
     </Background>
   );
 };
