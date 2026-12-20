@@ -1,0 +1,26 @@
+{
+  "name": "quinielabox-video",
+  "version": "1.0.0",
+  "description": "Motion graphics de la web (Remotion). Ver README.md",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc -p .",
+    "render": "npm run render:web && npm run render:posters",
+    "render:web": "remotion render src/index.ts Multideporte ../public/video/como-funciona.mp4 --crf=26 && remotion render src/index.ts StepCrea ../public/video/paso-crea.mp4 --crf=28 --scale=0.6 && remotion render src/index.ts StepInvita ../public/video/paso-invita.mp4 --crf=28 --scale=0.6 && remotion render src/index.ts StepTabla ../public/video/paso-tabla.mp4 --crf=28 --scale=0.6 && remotion render src/index.ts StepJuega ../public/video/modo-marcador.mp4 --crf=28 --scale=0.6 && remotion render src/index.ts ModoPickem ../public/video/modo-pickem.mp4 --crf=28 --scale=0.6 && remotion render src/index.ts ModoSurvivor ../public/video/modo-survivor.mp4 --crf=28 --scale=0.6",
+    "render:posters": "remotion still src/index.ts Multideporte ../public/video/como-funciona.jpg --frame=60 --jpeg-quality=80 && remotion still src/index.ts StepCrea ../public/video/paso-crea.jpg --frame=110 --scale=0.6 --jpeg-quality=80 && remotion still src/index.ts StepInvita ../public/video/paso-invita.jpg --frame=90 --scale=0.6 --jpeg-quality=80 && remotion still src/index.ts StepTabla ../public/video/paso-tabla.jpg --frame=100 --scale=0.6 --jpeg-quality=80 && remotion still src/index.ts StepJuega ../public/video/modo-marcador.jpg --frame=180 --scale=0.6 --jpeg-quality=80 && remotion still src/index.ts ModoPickem ../public/video/modo-pickem.jpg --frame=150 --scale=0.6 --jpeg-quality=80 && remotion still src/index.ts ModoSurvivor ../public/video/modo-survivor.jpg --frame=135 --scale=0.6 --jpeg-quality=80",
+    "render:redes": "mkdir -p out && for id in Explainer ExplainerVertical MultideporteVertical; do remotion render src/index.ts $id out/$id.mp4 --crf=22; done"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.550",
+    "@remotion/google-fonts": "^4.0.550",
+    "@remotion/transitions": "^4.0.550",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "typescript": "^7.1.2"
+  },
+  "private": true
+}
