@@ -230,6 +230,27 @@ function Phone({ src, alt, priority = false }: { src: string; alt: string; prior
   );
 }
 
+/**
+ * Video en bucle hecho con Remotion (fuente en /video). Sin sonido, sin
+ * controles y con póster; LandingFX lo reproduce solo cuando está a la vista.
+ */
+function MotionClip({ name, label, className }: { name: string; label: string; className?: string }) {
+  return (
+    <video
+      className={className}
+      data-autoplay
+      muted
+      loop
+      playsInline
+      preload="none"
+      poster={`/video/${name}.jpg`}
+      aria-label={label}
+    >
+      <source src={`/video/${name}.mp4`} type="video/mp4" />
+    </video>
+  );
+}
+
 export const dynamic = 'force-dynamic';
 
 export default async function LandingPage() {
@@ -309,6 +330,12 @@ export default async function LandingPage() {
           </div>
           <div className="stage rise">
             <Phone src="/demo/dashboard.jpg" alt="Pantalla de inicio de la app: podio de los tres primeros, tu posición y el siguiente partido" priority />
+            {/* Notificaciones que flotan alrededor del móvil: lo que pasa en una jornada. */}
+            <div className="floaters" aria-hidden="true">
+              <span className="floater floater--a"><b>+5</b> Marcador exacto</span>
+              <span className="floater floater--b"><b>↑ 1º</b> Subes en la tabla</span>
+              <span className="floater floater--c"><b>12</b> amigos dentro</span>
+            </div>
           </div>
         </div>
       </section>
@@ -320,6 +347,19 @@ export default async function LandingPage() {
           <div className="stat"><span className="stat__n" data-count="6192">0</span><span className="stat__l">Pronósticos jugados</span></div>
           <div className="stat"><span className="stat__n" data-count="3">0</span><span className="stat__l">Idiomas</span></div>
           <div className="stat"><span className="stat__n">Gratis</span><span className="stat__l">Para empezar a jugar</span></div>
+        </div>
+      </section>
+
+      {/* VIDEO: CÓMO FUNCIONA EN 20 SEGUNDOS */}
+      <section className="wrap band" id="video">
+        <p className="eyebrow rise"><Ball /> En 20 segundos</p>
+        <h2 className="rise">Así se juega<br />una quiniela</h2>
+        <p className="lede rise">Creas la quiniela, mandas el enlace, cada uno pone su marcador y la tabla se mueve sola.</p>
+        <div className="reel rise">
+          <MotionClip
+            name="como-funciona"
+            label="Animación: crear una quiniela, invitar por enlace, pronosticar un partido, sumar puntos y subir en la tabla"
+          />
         </div>
       </section>
 
@@ -446,9 +486,9 @@ export default async function LandingPage() {
         <p className="eyebrow rise"><Ball /> Cómo funciona</p>
         <h2 className="rise">Tu quiniela<br />en 3 pasos</h2>
         <div className="steps rise">
-          <article className="step"><span className="step__n">PASO <b>01</b></span><h3>Crea la quiniela</h3><p>Le pones nombre, eliges la competencia del catálogo y ajustas la puntuación a tu gusto.</p></article>
-          <article className="step"><span className="step__n">PASO <b>02</b></span><h3>Invita a tu gente</h3><p>Compartes un enlace por WhatsApp. Cada quien entra, se anota y elige su campeón.</p></article>
-          <article className="step"><span className="step__n">PASO <b>03</b></span><h3>A competir</h3><p>Pronostican cada jornada. Los puntos se reparten al pitido final y la tabla se mueve sola.</p></article>
+          <article className="step"><MotionClip className="step__clip" name="paso-crea" label="Animación: se escribe el nombre de la quiniela y se eligen las competencias" /><span className="step__n">PASO <b>01</b></span><h3>Crea la quiniela</h3><p>Le pones nombre, eliges la competencia del catálogo y ajustas la puntuación a tu gusto.</p></article>
+          <article className="step"><MotionClip className="step__clip" name="paso-invita" label="Animación: se copia el enlace y van entrando los jugadores" /><span className="step__n">PASO <b>02</b></span><h3>Invita a tu gente</h3><p>Compartes un enlace por WhatsApp. Cada quien entra, se anota y elige su campeón.</p></article>
+          <article className="step"><MotionClip className="step__clip" name="paso-juega" label="Animación: se pone el marcador con los botones y al final del partido llegan los puntos" /><span className="step__n">PASO <b>03</b></span><h3>A competir</h3><p>Pronostican cada jornada. Los puntos se reparten al pitido final y la tabla se mueve sola.</p></article>
         </div>
       </section>
 

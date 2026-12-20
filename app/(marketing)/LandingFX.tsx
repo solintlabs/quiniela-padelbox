@@ -7,6 +7,7 @@ import { useEffect } from 'react';
  *  - revelado al entrar en pantalla ([data-reveal] / .rise)
  *  - contadores que suben ([data-count])
  *  - inclinación 3D del móvil con el cursor ([data-tilt])
+ *  - videos en bucle que solo corren en pantalla (video[data-autoplay])
  * Todo respeta prefers-reduced-motion.
  */
 export function LandingFX() {
@@ -71,6 +72,37 @@ export function LandingFX() {
       cleanups.push(() => ioN.disconnect());
     } else {
       nums.forEach(run);
+    }
+
+    // ---- videos en bucle (motion graphics hechos con Remotion) ----
+    // Solo se reproducen mientras están en pantalla, para no gastar batería ni
+    // datos. Con movimiento reducido se quedan en el póster con controles.
+    const vids = Array.from(document.querySelectorAll<HTMLVideoElement>('.lz video[data-autoplay]'));
+    if (reduce) {
+      vids.forEach((v) => {
+        v.removeAttribute('autoplay');
+        v.pause();
+        v.controls = true;
+      });
+    } else if ('IntersectionObserver' in window) {
+      const ioV = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            const v = e.target as HTMLVideoElement;
+            if (e.isIntersecting) {
+              if (v.preload === 'none') v.preload = 'auto';
+              v.play().catch(() => {
+                /* el navegador bloqueó el autoplay: se queda el póster */
+              });
+            } else {
+              v.pause();
+            }
+          });
+        },
+        { threshold: 0.35 },
+      );
+      vids.forEach((v) => ioV.observe(v));
+      cleanups.push(() => ioV.disconnect());
     }
 
     // ---- tilt del móvil ----
