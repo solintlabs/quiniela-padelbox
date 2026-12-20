@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireTenantRoleApi } from '@/lib/saas/permissions';
-import { lockTimeFor } from '@/lib/saas/scoring';
+import { entryLabel, lockTimeFor, trendOf } from '@/lib/saas/scoring';
 import { publicDisplayName } from '@/lib/display';
 
 /**
@@ -55,20 +55,14 @@ export async function GET(
     }
     const open = await prisma.saasEntry.findMany({
       where: { fixtureId: fixture.id, membership: { tenantId: ctx.tenant.id } },
-      select: { homeScore: true, awayScore: true },
+      select: { homeScore: true, awayScore: true, pick: true },
     });
-    const totalOpen = open.length;
-    const homeOpen = open.filter((e) => e.homeScore > e.awayScore).length;
-    const drawOpen = open.filter((e) => e.homeScore === e.awayScore).length;
-    const pctOpen = (n: number) => (totalOpen > 0 ? Math.round((n / totalOpen) * 100) : 0);
+    const t = trendOf(open);
     return Response.json({
       ...base,
       revealed: false,
       entries: [],
-      trend:
-        totalOpen >= 3
-          ? { home: pctOpen(homeOpen), draw: pctOpen(drawOpen), away: pctOpen(totalOpen - homeOpen - drawOpen) }
-          : null,
+      trend: t.total >= 3 ? { home: t.home, draw: t.draw, away: t.away } : null,
     });
   }
 
@@ -78,6 +72,8 @@ export async function GET(
       id: true,
       homeScore: true,
       awayScore: true,
+      pick: true,
+      confidence: true,
       points: true,
       membershipId: true,
       membership: { select: { userId: true, displayName: true } },
@@ -101,21 +97,22 @@ export async function GET(
           (u ? publicDisplayName({ name: u.name, email: u.email }) : 'Jugador'),
         homeScore: e.homeScore,
         awayScore: e.awayScore,
+        pick: e.pick,
+        confidence: e.confidence,
+        // Texto listo para pintar, sea marcador o pick ("Gana Bills · 7").
+        label: entryLabel(e, fixture.homeTeam.name, fixture.awayTeam.name),
         points: e.points,
         isMe: e.membershipId === ctx.membership.id,
       };
     })
     .sort((a, b) => (b.points ?? -1) - (a.points ?? -1));
 
-  const total = rows.length;
-  const homeWins = rows.filter((r) => r.homeScore > r.awayScore).length;
-  const draws = rows.filter((r) => r.homeScore === r.awayScore).length;
-  const pct = (n: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
+  const t = trendOf(rows);
 
   return Response.json({
     ...base,
     revealed: true,
     entries: rows,
-    trend: { home: pct(homeWins), draw: pct(draws), away: pct(total - homeWins - draws) },
+    trend: { home: t.home, draw: t.draw, away: t.away },
   });
 }

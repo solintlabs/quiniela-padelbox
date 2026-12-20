@@ -6,6 +6,8 @@ import {
   type EspnFixture,
   type EspnTeamRef,
 } from '@/lib/saas/providers/espn';
+import { sportInfo } from '@/lib/saas/sports';
+import { alertIfNeeded, recordSyncOutcome, type FailingCompetition } from '@/lib/saas/health';
 
 /**
  * Importación y sincronización de competiciones del SaaS.
@@ -222,6 +224,7 @@ export async function importCompetitionFixtures(
     competition.espnSlug,
     range.start,
     range.end,
+    competition.sport,
   );
   if (fixtures.length === 0) return { ...empty, partial };
 
@@ -266,17 +269,42 @@ export const INITIAL_IMPORT_DAYS_AHEAD = 210;
  * Ventana alrededor de ahora. El cron no re-descarga la temporada entera cada
  * vez: solo lo que puede haber cambiado o está por venir.
  */
-export function syncWindow(now: Date): { start: Date; end: Date } {
+export function syncWindow(now: Date, sport = 'soccer'): { start: Date; end: Date } {
   const start = new Date(now.getTime() - SYNC_WINDOW_DAYS_BACK * 86_400_000);
-  const end = new Date(now.getTime() + SYNC_WINDOW_DAYS_AHEAD * 86_400_000);
+  // En fútbol se mantiene la ventana de siempre; los deportes diarios (NBA,
+  // NHL, MLB) van por días sueltos y miran menos hacia delante.
+  const ahead = sport === 'soccer' ? SYNC_WINDOW_DAYS_AHEAD : sportInfo(sport).syncDaysAhead;
+  const end = new Date(now.getTime() + ahead * 86_400_000);
   return { start, end };
 }
 
 /** Ventana amplia para el alta de una competición (o un resync manual). */
-export function initialImportWindow(now: Date): { start: Date; end: Date } {
+export function initialImportWindow(now: Date, sport = 'soccer'): { start: Date; end: Date } {
   const start = new Date(now.getTime() - SYNC_WINDOW_DAYS_BACK * 86_400_000);
-  const end = new Date(now.getTime() + INITIAL_IMPORT_DAYS_AHEAD * 86_400_000);
+  const ahead = sport === 'soccer' ? INITIAL_IMPORT_DAYS_AHEAD : sportInfo(sport).initialDaysAhead;
+  const end = new Date(now.getTime() + ahead * 86_400_000);
   return { start, end };
+}
+
+/** Horas tras el inicio a partir de las cuales un partido sin terminar es sospechoso. */
+export const STUCK_AFTER_HOURS = 6;
+
+/**
+ * Partidos de los últimos 3 días que empezaron hace más de STUCK_AFTER_HOURS
+ * y siguen sin terminar (ni aplazados ni con resultado manual).
+ */
+export async function countStuckFixtures(competitionId: string, now = new Date()): Promise<number> {
+  return prisma.saasFixture.count({
+    where: {
+      competitionId,
+      manualResult: false,
+      status: { in: ['SCHEDULED', 'LIVE'] },
+      kickoff: {
+        lt: new Date(now.getTime() - STUCK_AFTER_HOURS * 3_600_000),
+        gt: new Date(now.getTime() - 3 * 86_400_000),
+      },
+    },
+  });
 }
 
 export interface CronSyncResult {
@@ -293,23 +321,48 @@ export interface CronSyncResult {
 export async function syncOpenCompetitions(now = new Date()): Promise<CronSyncResult> {
   const competitions = await prisma.saasCompetition.findMany({
     where: { provider: 'ESPN', status: 'OPEN', espnSlug: { not: null } },
-    select: { id: true, name: true },
+    select: { id: true, name: true, sport: true },
   });
 
-  const window = syncWindow(now);
   const imported: CronSyncResult['imported'] = [];
   const failed: CronSyncResult['failed'] = [];
 
+  const failing: FailingCompetition[] = [];
+
   for (const competition of competitions) {
     try {
-      const result = await importCompetitionFixtures(competition.id, window);
+      const result = await importCompetitionFixtures(
+        competition.id,
+        syncWindow(now, competition.sport),
+      );
       imported.push({ id: competition.id, name: competition.name, result });
+      // Que la llamada "funcione" no basta: la caché de datos de Next sirve la
+      // última respuesta buena mientras revalida por detrás, así que un ESPN
+      // roto puede parecer sano. El síntoma real es un partido que debería
+      // haber terminado y sigue sin resultado.
+      const stuck = await countStuckFixtures(competition.id, now);
+      const healthy = !result.partial && stuck === 0;
+      const consecutive = await recordSyncOutcome(competition.id, healthy);
+      if (!healthy) {
+        failing.push({
+          id: competition.id,
+          name: competition.name,
+          consecutive,
+          error: result.partial
+            ? 'respuesta incompleta de ESPN'
+            : `${stuck} partido(s) sin resultado más de ${STUCK_AFTER_HOURS} h después de empezar`,
+        });
+      }
     } catch (e) {
       const error = e instanceof Error ? e.message : String(e);
       console.error(`[saas/sync] ${competition.name} fallo:`, error);
       failed.push({ id: competition.id, name: competition.name, error });
+      const consecutive = await recordSyncOutcome(competition.id, false);
+      failing.push({ id: competition.id, name: competition.name, consecutive, error });
     }
   }
+
+  if (failing.length > 0) await alertIfNeeded(failing, now);
 
   return { competitions: competitions.length, imported, failed };
 }

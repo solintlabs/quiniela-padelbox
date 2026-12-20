@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { prisma } from '@/lib/db';
 import { requireTenantRolePage } from '@/lib/saas/permissions';
 import { competitionScope, membershipScope } from '@/lib/saas/scope';
-import { describeRules, rulesOf } from '@/lib/saas/scoring';
+import { describeScoring, scoringOf } from '@/lib/saas/scoring';
 import { PLANS, limitsFor } from '@/lib/saas/plans';
 import { formatDateTime } from '@/lib/format';
 import { UpgradeButton } from './UpgradeButton';
@@ -246,7 +246,7 @@ export default async function PanelPage({
                   </span>
                 </div>
                 <ul className="mt-3 flex flex-wrap gap-2">
-                  {describeRules(rulesOf(c)).map((line) => (
+                  {describeScoring(scoringOf(c)).map((line) => (
                     <li key={line} className="text-xs rounded-full border border-line px-2.5 py-1 text-muted">
                       {line}
                     </li>

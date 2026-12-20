@@ -501,6 +501,19 @@ enum SaasCompetitionFormat {
   CUSTOM
 }
 
+// Qué pronostica el jugador en cada partido.
+enum SaasPickType {
+  SCORE     // marcador exacto (quiniela/porra/prode clásica de fútbol)
+  WINNER    // pick'em: solo quién gana (con puntos de confianza opcionales)
+  SURVIVOR  // un equipo por jornada, sin repetir; si pierde, quedas fuera
+}
+
+enum SaasPickSide {
+  HOME
+  AWAY
+  DRAW
+}
+
 enum SaasCompetitionStatus {
   DRAFT     // el organizador la está montando, invisible para jugadores
   OPEN      // admite pronósticos; la sincroniza el cron
@@ -556,7 +569,17 @@ model SaasCompetition {
   id       String @id @default(cuid())
   tenantId String
   name     String
+  // Deporte en el formato de las URLs de ESPN: soccer, football, basketball,
+  // hockey, baseball. Decide el catálogo, si hay empates y cómo se agrupan
+  // las jornadas.
   sport    String @default("soccer")
+
+  // Qué se pronostica. SCORE = como siempre; los demás son para deportes sin
+  // marcadores "adivinables" (NFL, NBA…) o para jugar a survivor.
+  pickType      SaasPickType @default(SCORE)
+  // Pick'em con confianza: en cada jornada el jugador reparte 1..N entre sus
+  // picks y cada acierto suma su número en vez de pointsWinner.
+  useConfidence Boolean      @default(false)
 
   provider SaasProvider @default(MANUAL)
   espnSlug String?      // "esp.1", "fifa.world"... verificado contra {core}/leagues
@@ -692,8 +715,13 @@ model SaasEntry {
   id           String @id @default(cuid())
   membershipId String
   fixtureId    String
-  homeScore    Int
-  awayScore    Int
+  // Marcador pronosticado (pickType SCORE). Null en pick'em y survivor.
+  homeScore    Int?
+  awayScore    Int?
+  // Ganador elegido (pickType WINNER y SURVIVOR). Null en SCORE.
+  pick         SaasPickSide?
+  // Puntos de confianza (WINNER con useConfidence). Únicos por jornada.
+  confidence   Int?
   points       Int?   // null hasta que el scoring lo calcula
 
   createdAt DateTime @default(now())

@@ -13,6 +13,15 @@
  * Solo servidor: nunca importar desde un componente cliente.
  */
 
+import {
+  CURATED_LEAGUES,
+  POPULAR_SOCCER_LEAGUES,
+  curatedLeague,
+  roundLabel,
+  skipEvent,
+  sportInfo,
+} from '@/lib/saas/sports';
+
 const SITE = 'https://site.api.espn.com/apis/site/v2';
 
 const USER_AGENT = 'quinielabox-saas/1.0';
@@ -55,11 +64,33 @@ export interface EspnFixture {
   status: EspnFixtureStatus;
 }
 
+/** Error HTTP de ESPN con su código, para distinguir "no existe" de "caído". */
+export class EspnHttpError extends Error {
+  constructor(
+    public readonly status: number,
+    url: string,
+  ) {
+    super(`ESPN ${status} en ${url}`);
+  }
+}
+
+/**
+ * Host de respaldo. ESPN sirve la misma API en un segundo dominio
+ * (site.web.api.espn.com, comprobado el 2026-12-20 con NFL y NBA): si el
+ * principal se cae o tarda, se repite ahí antes de dar la llamada por perdida.
+ */
+const BACKUP_SITE = 'https://site.web.api.espn.com/apis/site/v2';
+
+/** Puro: la misma URL en el host de respaldo, o null si no es del principal. */
+export function backupUrlFor(url: string): string | null {
+  return url.startsWith(SITE) ? BACKUP_SITE + url.slice(SITE.length) : null;
+}
+
 /**
  * GET con timeout duro y un reintento. Sin esto, una llamada lenta a ESPN
  * agota la función serverless y devuelve 500: mejor fallar rápido y reintentar.
  */
-async function getJson<T>(url: string, revalidateSeconds: number): Promise<T> {
+async function getJsonFrom<T>(url: string, revalidateSeconds: number): Promise<T> {
   let lastError: unknown = null;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
@@ -74,16 +105,16 @@ async function getJson<T>(url: string, revalidateSeconds: number): Promise<T> {
       clearTimeout(timeout);
 
       if (!res.ok) {
-        // 5xx puede ser pasajero; 4xx no se reintenta.
-        if (res.status >= 500 && attempt < MAX_ATTEMPTS) {
-          lastError = new Error(`ESPN ${res.status} en ${url}`);
-          continue;
-        }
-        throw new Error(`ESPN ${res.status} en ${url}`);
+        // 4xx no se reintenta: la petición está mal, repetirla da lo mismo.
+        if (res.status < 500) throw new EspnHttpError(res.status, url);
+        lastError = new EspnHttpError(res.status, url);
+        if (attempt < MAX_ATTEMPTS) continue;
+        break;
       }
       return (await res.json()) as T;
     } catch (e) {
       clearTimeout(timeout);
+      if (e instanceof EspnHttpError && e.status < 500) throw e;
       lastError = e;
       if (attempt >= MAX_ATTEMPTS) break;
       await new Promise((r) => setTimeout(r, 500));
@@ -91,6 +122,22 @@ async function getJson<T>(url: string, revalidateSeconds: number): Promise<T> {
   }
 
   throw lastError instanceof Error ? lastError : new Error(`ESPN: fallo en ${url}`);
+}
+
+/**
+ * GET a ESPN con respaldo: si el host principal falla por caída, timeout o
+ * 5xx, se prueba el secundario. Un 4xx (p. ej. el 400 de los rangos de
+ * fechas) no cambia de host: el otro respondería lo mismo.
+ */
+async function getJson<T>(url: string, revalidateSeconds: number): Promise<T> {
+  try {
+    return await getJsonFrom<T>(url, revalidateSeconds);
+  } catch (e) {
+    const backup = backupUrlFor(url);
+    if (!backup || (e instanceof EspnHttpError && e.status < 500)) throw e;
+    console.warn('[saas/espn] host principal caído, probando respaldo:', e instanceof Error ? e.message : e);
+    return getJsonFrom<T>(backup, revalidateSeconds);
+  }
 }
 
 // -----------------------------------------------------------------
@@ -117,15 +164,53 @@ interface DropdownResponse {
 let leaguesMemo: { at: number; leagues: EspnLeague[] } | null = null;
 const LEAGUES_TTL_MS = 24 * 60 * 60_000;
 
+/** Último fallo del catálogo (ms). Para que el alta avise de que es la lista corta. */
+let lastCatalogFailedAt: number | null = null;
+
+/** ¿El catálogo que se está sirviendo es la reserva? (falló hace < 10 min y no hay memo). */
+export function catalogIsFallback(): boolean {
+  return !leaguesMemo && lastCatalogFailedAt !== null && Date.now() - lastCatalogFailedAt < 10 * 60_000;
+}
+
+/** Catálogo de reserva: las ligas populares, con la forma del catálogo. */
+export function fallbackLeagues(): EspnLeague[] {
+  return POPULAR_SOCCER_LEAGUES.map((l) => ({
+    slug: l.slug,
+    name: l.name,
+    abbreviation: null,
+    logoUrl: null,
+    hasStandings: true,
+  }));
+}
+
+/** Ligas populares en el orden curado, sacadas del catálogo (o de la reserva). */
+export function popularLeagues(all: EspnLeague[]): EspnLeague[] {
+  const bySlug = new Map(all.map((l) => [l.slug, l]));
+  return POPULAR_SOCCER_LEAGUES.map(
+    (p) => bySlug.get(p.slug) ?? { slug: p.slug, name: p.name, abbreviation: null, logoUrl: null, hasStandings: true },
+  );
+}
+
 export async function listLeagues(): Promise<EspnLeague[]> {
   if (leaguesMemo && Date.now() - leaguesMemo.at < LEAGUES_TTL_MS) {
     return leaguesMemo.leagues;
   }
 
-  const json = await getJson<DropdownResponse>(
-    `${SITE}/leagues/dropdown?sport=soccer&limit=500`,
-    60 * 60 * 24,
-  );
+  let json: DropdownResponse;
+  try {
+    json = await getJson<DropdownResponse>(
+      `${SITE}/leagues/dropdown?sport=soccer&limit=500`,
+      60 * 60 * 24,
+    );
+  } catch (e) {
+    // ESPN no responde: mejor el último catálogo bueno (aunque haya caducado)
+    // o, si no hay ninguno, las ligas populares, que un alta sin opciones.
+    // No se memoriza la reserva: en la siguiente consulta se vuelve a probar.
+    console.error('[saas/espn] catálogo no disponible, usando reserva:', e);
+    lastCatalogFailedAt = Date.now();
+    if (leaguesMemo) return leaguesMemo.leagues;
+    return fallbackLeagues();
+  }
 
   const leagues = (json.leagues ?? [])
     .filter((l): l is { slug: string; name: string } & typeof l => !!l.slug && !!l.name)
@@ -153,10 +238,25 @@ export function filterLeagues(leagues: EspnLeague[], query: string): EspnLeague[
   );
 }
 
-/** Comprueba que un slug existe de verdad antes de guardarlo en la competición. */
-export async function isKnownLeague(slug: string): Promise<boolean> {
+/**
+ * Comprueba que un slug existe de verdad antes de guardarlo en la competición.
+ * En fútbol se mira el catálogo de ESPN; en los demás deportes, la lista curada.
+ */
+export async function isKnownLeague(slug: string, sport = 'soccer'): Promise<boolean> {
+  if (sport !== 'soccer') return !!curatedLeague(sport, slug);
   const leagues = await listLeagues();
   return leagues.some((l) => l.slug === slug);
+}
+
+/** Ligas de un deporte que no es fútbol, con la forma del catálogo. */
+export function curatedLeaguesFor(sport: string): EspnLeague[] {
+  return CURATED_LEAGUES.filter((l) => l.sport === sport).map((l) => ({
+    slug: l.slug,
+    name: l.name,
+    abbreviation: null,
+    logoUrl: null,
+    hasStandings: true,
+  }));
 }
 
 // -----------------------------------------------------------------
@@ -212,7 +312,8 @@ interface ScoreboardResponse {
 interface EspnEvent {
   id?: string;
   date?: string;
-  season?: { year?: number; slug?: string };
+  season?: { year?: number; slug?: string; type?: number };
+  week?: { number?: number };
   status?: { type?: { name?: string; state?: string } };
   competitions?: Array<{
     competitors?: Array<{
@@ -280,8 +381,16 @@ function toTeamRef(team: NonNullable<NonNullable<EspnEvent['competitions']>[numb
   };
 }
 
-/** Puro: evento crudo de ESPN → fixture normalizado, o null si no es utilizable. */
-export function normalizeEvent(event: EspnEvent): EspnFixture | null {
+/**
+ * Puro: evento crudo de ESPN → fixture normalizado, o null si no es utilizable.
+ * `sport` y `slug` deciden el nombre de la jornada (semana NFL, semana natural
+ * en NBA…); sin ellos se comporta como siempre (fútbol).
+ */
+export function normalizeEvent(
+  event: EspnEvent,
+  sport = 'soccer',
+  slug = '',
+): EspnFixture | null {
   const externalId = event.id;
   const dateRaw = event.date;
   if (!externalId || !dateRaw) return null;
@@ -290,6 +399,11 @@ export function normalizeEvent(event: EspnEvent): EspnFixture | null {
   if (Number.isNaN(kickoff.getTime())) return null;
 
   const competition = event.competitions?.[0];
+  const hints = {
+    week: event.week?.number ?? null,
+    seasonType: event.season?.type ?? null,
+    note: competition?.notes?.[0]?.headline ?? null,
+  };
   const competitors = competition?.competitors ?? [];
   const homeRaw = competitors.find((c) => c.homeAway === 'home') ?? competitors[0];
   const awayRaw = competitors.find((c) => c.homeAway === 'away') ?? competitors[1];
@@ -297,6 +411,9 @@ export function normalizeEvent(event: EspnEvent): EspnFixture | null {
   const home = toTeamRef(homeRaw?.team);
   const away = toTeamRef(awayRaw?.team);
   if (!home || !away) return null;
+  if (skipEvent(sport, slug, [homeRaw?.team?.abbreviation ?? '', awayRaw?.team?.abbreviation ?? '', home.name, away.name])) {
+    return null;
+  }
 
   const status = mapEspnStatus(event.status?.type?.name, event.status?.type?.state);
   // Antes del pitido inicial no hay marcador: un 0-0 falso confundiría al
@@ -306,7 +423,7 @@ export function normalizeEvent(event: EspnEvent): EspnFixture | null {
   return {
     externalId,
     kickoff,
-    round: competition?.notes?.[0]?.headline?.trim() || null,
+    round: roundLabel(sport, kickoff, hints),
     home,
     away,
     homeScore: hasScore ? parseScore(homeRaw?.score) : null,
@@ -356,10 +473,10 @@ interface CalendarResponse {
  * sin `dates`). null si ESPN no da un calendario por días utilizable: en ese
  * caso el llamador prueba día a día.
  */
-async function fetchLeagueCalendar(slug: string): Promise<string[] | null> {
+async function fetchLeagueCalendar(slug: string, sport: string): Promise<string[] | null> {
   try {
     const json = await getJson<CalendarResponse>(
-      `${SITE}/sports/soccer/${encodeURIComponent(slug)}/scoreboard`,
+      `${SITE}/sports/${sport}/${encodeURIComponent(slug)}/scoreboard`,
       60 * 60,
     );
     const league = json.leagues?.[0];
@@ -386,8 +503,15 @@ async function settledInBatches<T, R>(
 
 const DAY_FETCH_CONCURRENCY = 6;
 
-function scoreboardUrl(slug: string, dates: string): string {
-  return `${SITE}/sports/soccer/${encodeURIComponent(slug)}/scoreboard?dates=${dates}`;
+/**
+ * URL del scoreboard. En los deportes que no son fútbol se añade `limit` (un
+ * sábado de NCAA pasa de 100 partidos) y los parámetros propios de la liga.
+ */
+export function scoreboardUrl(slug: string, dates: string, sport = 'soccer'): string {
+  const base = `${SITE}/sports/${sport}/${encodeURIComponent(slug)}/scoreboard?dates=${dates}`;
+  if (sport === 'soccer') return base;
+  const extra = curatedLeague(sport, slug)?.params;
+  return `${base}&limit=300${extra ? `&${extra}` : ''}`;
 }
 
 /**
@@ -407,22 +531,44 @@ export async function fetchFixtures(
   slug: string,
   start: Date,
   end: Date,
+  sport = 'soccer',
 ): Promise<{ fixtures: EspnFixture[]; partial: boolean }> {
   const ranges = monthlyRanges(start, end);
   if (ranges.length === 0) return { fixtures: [], partial: false };
-
-  const results = await Promise.allSettled(
-    ranges.map((r) => getJson<ScoreboardResponse>(scoreboardUrl(slug, `${r.start}-${r.end}`), 60)),
-  );
 
   const byId = new Map<string, EspnFixture>();
   let partial = false;
   const addEvents = (events: EspnEvent[]) => {
     for (const event of events) {
-      const fixture = normalizeEvent(event);
+      const fixture = normalizeEvent(event, sport, slug);
       if (fixture) byId.set(fixture.externalId, fixture);
     }
   };
+
+  // NFL, NBA, NHL, MLB…: ESPN da 400 a los rangos de fechas (comprobado el
+  // 2026-12-20 con la NFL), así que se va directo a día suelto.
+  if (sportInfo(sport).fetchMode === 'daily') {
+    const days = ranges.flatMap((r) => daysInRange(r.start, r.end));
+    const dayResults = await settledInBatches(days, DAY_FETCH_CONCURRENCY, (day) =>
+      getJson<ScoreboardResponse>(scoreboardUrl(slug, day, sport), 60),
+    );
+    for (const result of dayResults) {
+      if (result.status !== 'fulfilled') {
+        partial = true;
+        console.error('[saas/espn] día fallido:', result.reason);
+        continue;
+      }
+      addEvents(result.value.events ?? []);
+    }
+    const fixtures = [...byId.values()].sort((a, b) => a.kickoff.getTime() - b.kickoff.getTime());
+    return { fixtures, partial };
+  }
+
+  const results = await Promise.allSettled(
+    ranges.map((r) =>
+      getJson<ScoreboardResponse>(scoreboardUrl(slug, `${r.start}-${r.end}`, sport), 60),
+    ),
+  );
 
   const failedRanges: Array<{ start: string; end: string }> = [];
   results.forEach((result, i) => {
@@ -437,12 +583,12 @@ export async function fetchFixtures(
   });
 
   if (failedRanges.length > 0) {
-    const calendar = await fetchLeagueCalendar(slug);
+    const calendar = await fetchLeagueCalendar(slug, sport);
     const days = failedRanges.flatMap((r) =>
       calendar ? calendarDaysInRange(calendar, r.start, r.end) : daysInRange(r.start, r.end),
     );
     const dayResults = await settledInBatches(days, DAY_FETCH_CONCURRENCY, (day) =>
-      getJson<ScoreboardResponse>(scoreboardUrl(slug, day), 60),
+      getJson<ScoreboardResponse>(scoreboardUrl(slug, day, sport), 60),
     );
     for (const result of dayResults) {
       if (result.status !== 'fulfilled') {

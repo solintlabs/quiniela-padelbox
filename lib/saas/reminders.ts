@@ -58,7 +58,7 @@ export async function sendDueTenantReminders(origin: string): Promise<ReminderRe
         select: {
           id: true,
           lockOffsetMin: true,
-          tenant: { select: { id: true, slug: true, name: true, accentColor: true } },
+          tenant: { select: { id: true, slug: true, name: true, accentColor: true, entryFee: true } },
         },
       },
     },
@@ -85,10 +85,10 @@ export async function sendDueTenantReminders(origin: string): Promise<ReminderRe
   for (const [tenantId, tenantFixtures] of byTenant) {
     const tenant = tenantFixtures[0].competition.tenant;
     try {
-      // Solo se avisa a quien ya está confirmado por el organizador: el resto
-      // ni siquiera puede pronosticar.
+      // Solo se avisa a quien puede pronosticar: con cuota, los confirmados por
+      // el organizador; sin cuota (por diversión), todo el mundo.
       const memberships = await prisma.saasMembership.findMany({
-        where: { tenantId, hasPaid: true },
+        where: tenant.entryFee ? { tenantId, hasPaid: true } : { tenantId },
         select: { id: true, userId: true, lastRemindedAt: true },
       });
       if (memberships.length === 0) continue;

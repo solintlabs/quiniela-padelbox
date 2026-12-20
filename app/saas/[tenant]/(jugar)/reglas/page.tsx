@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { describeRules, rulesOf } from '@/lib/saas/scoring';
+import { describeScoring, scoringOf } from '@/lib/saas/scoring';
 import { loadTenantPlayer, loadActiveCompetition } from '@/lib/saas/playerView';
 import { TenantRules } from '../../TenantRules';
 import { PaymentMethods, type PlayerPaymentMethod } from '../../PaymentMethods';
@@ -37,7 +37,7 @@ export default async function ReglasPage({ params }: { params: { tenant: string 
   return (
     <div className="space-y-6">
       <TenantRules
-        pointsSummary={competition ? describeRules(rulesOf(competition)) : []}
+        pointsSummary={competition ? describeScoring(scoringOf(competition)) : []}
         championBonus={competition?.pointsBonus ?? 0}
         entryFee={tenant.entryFee}
         paymentInfo={tenant.paymentInfo}

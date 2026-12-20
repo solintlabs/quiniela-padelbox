@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/db';
 import { requireTenantRoleApi } from '@/lib/saas/permissions';
-import { lockTimeFor } from '@/lib/saas/scoring';
+import { entryLabel, lockTimeFor } from '@/lib/saas/scoring';
 import { publicDisplayName } from '@/lib/display';
 
 /**
@@ -30,7 +30,13 @@ export async function GET(
     prisma.saasCompetition.findFirst({
       where: { tenantId: ctx.tenant.id, status: { in: ['OPEN', 'LOCKED', 'FINISHED'] } },
       orderBy: { createdAt: 'desc' },
-      select: { id: true, lockOffsetMin: true, pointsExact: true, pointsDrawBonus: true },
+      select: {
+        id: true,
+        lockOffsetMin: true,
+        pointsExact: true,
+        pointsDrawBonus: true,
+        pickType: true,
+      },
     }),
   ]);
 
@@ -60,11 +66,13 @@ export async function GET(
 
   const scored = entries.filter((e) => e.points !== null);
   const points = scored.reduce((acc, e) => acc + (e.points ?? 0), 0);
+  // En pick'em y survivor no hay "exactos": se cuentan los aciertos.
   const exact = competition
-    ? scored.filter(
-        (e) =>
-          e.points === competition.pointsExact ||
-          e.points === competition.pointsExact + competition.pointsDrawBonus,
+    ? scored.filter((e) =>
+        competition.pickType === 'SCORE'
+          ? e.points === competition.pointsExact ||
+            e.points === competition.pointsExact + competition.pointsDrawBonus
+          : (e.points ?? 0) > 0,
       ).length
     : 0;
 
@@ -79,6 +87,7 @@ export async function GET(
       isMe,
     },
     stats: { points, total: entries.length, exact },
+    statLabel: competition && competition.pickType !== 'SCORE' ? 'Aciertos' : 'Exactos',
     hiddenCount: entries.length - visible.length,
     predictions: visible.map((e) => ({
       id: e.id,
@@ -86,6 +95,9 @@ export async function GET(
       away: e.fixture.awayTeam.name,
       homeScore: e.homeScore,
       awayScore: e.awayScore,
+      pick: e.pick,
+      confidence: e.confidence,
+      label: entryLabel(e, e.fixture.homeTeam.name, e.fixture.awayTeam.name),
       points: e.points,
     })),
   });

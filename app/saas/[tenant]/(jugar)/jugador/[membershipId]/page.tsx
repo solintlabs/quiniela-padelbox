@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { loadTenantPlayer, loadActiveCompetition } from '@/lib/saas/playerView';
-import { lockTimeFor } from '@/lib/saas/scoring';
+import { entryLabel, lockTimeFor } from '@/lib/saas/scoring';
 import { publicDisplayName } from '@/lib/display';
 import { formatDateTime } from '@/lib/format';
 
@@ -63,11 +63,13 @@ export default async function JugadorPage({
 
   const scored = entries.filter((e) => e.points !== null);
   const points = scored.reduce((acc, e) => acc + (e.points ?? 0), 0);
+  // En pick'em y survivor no hay "exactos": se cuentan los aciertos.
   const exact = competition
-    ? scored.filter(
-        (e) =>
-          e.points === competition.pointsExact ||
-          e.points === competition.pointsExact + competition.pointsDrawBonus,
+    ? scored.filter((e) =>
+        competition.pickType === 'SCORE'
+          ? e.points === competition.pointsExact ||
+            e.points === competition.pointsExact + competition.pointsDrawBonus
+          : (e.points ?? 0) > 0,
       ).length
     : 0;
 
@@ -93,7 +95,10 @@ export default async function JugadorPage({
       <section className="grid grid-cols-3 gap-3">
         <Stat label="Puntos" value={String(points)} />
         <Stat label="Pronósticos" value={String(entries.length)} />
-        <Stat label="Exactos" value={String(exact)} />
+        <Stat
+          label={competition && competition.pickType !== 'SCORE' ? 'Aciertos' : 'Exactos'}
+          value={String(exact)}
+        />
       </section>
 
       <section className="space-y-2">
@@ -111,7 +116,7 @@ export default async function JugadorPage({
                   {e.fixture.awayTeam.name}
                 </span>
                 <span className="tabular-nums text-sm">
-                  {e.homeScore}–{e.awayScore}
+                  {entryLabel(e, e.fixture.homeTeam.name, e.fixture.awayTeam.name)}
                 </span>
                 <span className="font-display tabular-nums w-12 text-right">
                   {e.points === null ? '–' : `+${e.points}`}

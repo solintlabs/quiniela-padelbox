@@ -1,6 +1,6 @@
 import type { SaasCompetition } from '@prisma/client';
 import { prisma } from '@/lib/db';
-import { calcSaasPoints, rulesOf } from './scoring-core';
+import { calcEntryPoints, scoringOf } from './scoring-core';
 
 /**
  * Puntuación de las competiciones del SaaS.
@@ -49,7 +49,7 @@ export async function scoreCompetition(competitionId: string): Promise<ScoreResu
   });
   if (!competition) throw new Error(`Competición ${competitionId} no encontrada`);
 
-  const rules = rulesOf(competition);
+  const rules = scoringOf(competition);
 
   const fixtures = await prisma.saasFixture.findMany({
     where: {
@@ -67,8 +67,8 @@ export async function scoreCompetition(competitionId: string): Promise<ScoreResu
 
   for (const fixture of fixtures) {
     for (const entry of fixture.entries) {
-      const points = calcSaasPoints(
-        { homeScore: entry.homeScore, awayScore: entry.awayScore },
+      const points = calcEntryPoints(
+        entry,
         { homeScore: fixture.homeScore!, awayScore: fixture.awayScore! },
         rules,
       );
@@ -95,7 +95,7 @@ export async function recomputeCompetition(competitionId: string): Promise<Score
   });
   if (!competition) throw new Error(`Competición ${competitionId} no encontrada`);
 
-  const rules = rulesOf(competition);
+  const rules = scoringOf(competition);
 
   const fixtures = await prisma.saasFixture.findMany({
     where: {
@@ -110,8 +110,8 @@ export async function recomputeCompetition(competitionId: string): Promise<Score
   let entriesScored = 0;
   for (const fixture of fixtures) {
     for (const entry of fixture.entries) {
-      const points = calcSaasPoints(
-        { homeScore: entry.homeScore, awayScore: entry.awayScore },
+      const points = calcEntryPoints(
+        entry,
         { homeScore: fixture.homeScore!, awayScore: fixture.awayScore! },
         rules,
       );

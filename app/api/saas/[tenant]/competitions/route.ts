@@ -5,6 +5,7 @@ import { competitionScope } from '@/lib/saas/scope';
 import { canAddCompetition, canUseEspnCatalog } from '@/lib/saas/plans';
 import { isKnownLeague } from '@/lib/saas/providers/espn';
 import { importCompetitionFixtures, initialImportWindow } from '@/lib/saas/sync';
+import { SPORT_IDS, sportInfo } from '@/lib/saas/sports';
 
 /**
  * Competiciones de un tenant.
@@ -21,6 +22,10 @@ const createSchema = z
     name: z.string().trim().min(2).max(80),
     provider: z.enum(['ESPN', 'MANUAL']).default('MANUAL'),
     espnSlug: z.string().trim().max(60).optional(),
+    sport: z.enum(SPORT_IDS).default('soccer'),
+    /** Si falta, el del deporte: marcador en fútbol, pick'em en los demás. */
+    pickType: z.enum(['SCORE', 'WINNER', 'SURVIVOR']).optional(),
+    useConfidence: z.boolean().default(false),
     season: z.string().trim().max(20).optional(),
     format: z.enum(['LEAGUE', 'GROUPS_KO', 'KO', 'CUSTOM']).default('LEAGUE'),
     pointsExact: pointsSchema.default(3),
@@ -37,7 +42,15 @@ const createSchema = z
     message: 'Elige una liga del catálogo.',
     path: ['espnSlug'],
   })
-  .refine((v) => v.pointsExact >= v.pointsWinner, {
+  .refine((v) => (v.pickType ?? sportInfo(v.sport).defaultPickType) !== 'SCORE' || v.sport === 'soccer' || v.provider === 'MANUAL', {
+    message: 'El marcador exacto solo se ofrece en fútbol. Elige pick\'em o survivor.',
+    path: ['pickType'],
+  })
+  .refine((v) => (v.pickType ?? sportInfo(v.sport).defaultPickType) !== 'SURVIVOR' || v.provider === 'ESPN', {
+    message: 'El survivor necesita una liga del catálogo (las jornadas salen de ahí).',
+    path: ['pickType'],
+  })
+  .refine((v) => v.pickType !== 'SCORE' || v.pointsExact >= v.pointsWinner, {
     message: 'El marcador exacto no puede valer menos que acertar el ganador.',
     path: ['pointsExact'],
   });
@@ -54,6 +67,7 @@ export async function GET(
     orderBy: { createdAt: 'desc' },
     select: {
       id: true, name: true, status: true, provider: true, espnSlug: true,
+      sport: true, pickType: true, useConfidence: true,
       format: true, lastSyncedAt: true,
       pointsExact: true, pointsWinner: true, pointsGoalDiff: true,
       pointsTeamScore: true, pointsDrawBonus: true, lockOffsetMin: true,
@@ -103,7 +117,7 @@ export async function POST(
     }
     // Que el slug exista de verdad: guardar uno inventado dejaría la
     // competición sin sincronizar para siempre y sin explicación.
-    if (!(await isKnownLeague(data.espnSlug!))) {
+    if (!(await isKnownLeague(data.espnSlug!, data.sport))) {
       return Response.json(
         { error: `La liga "${data.espnSlug}" no existe en el catálogo.` },
         { status: 400 },
@@ -117,6 +131,10 @@ export async function POST(
       name: data.name,
       provider: data.provider,
       espnSlug: data.provider === 'ESPN' ? data.espnSlug : null,
+      sport: data.sport,
+      pickType: data.pickType ?? sportInfo(data.sport).defaultPickType,
+      // La confianza solo tiene sentido en pick'em.
+      useConfidence: (data.pickType ?? sportInfo(data.sport).defaultPickType) === 'WINNER' && data.useConfidence,
       season: data.season ?? null,
       format: data.format,
       // Abierta desde el minuto uno: acepta pronósticos y entra en el sync.
@@ -141,7 +159,7 @@ export async function POST(
     const win =
       data.importFrom && data.importTo
         ? { start: new Date(data.importFrom), end: new Date(data.importTo) }
-        : initialImportWindow(new Date());
+        : initialImportWindow(new Date(), data.sport);
     try {
       imported = await importCompetitionFixtures(competition.id, win);
     } catch (e) {

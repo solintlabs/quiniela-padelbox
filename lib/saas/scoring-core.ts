@@ -1,5 +1,6 @@
 import type { SaasCompetition } from '@prisma/client';
 import { calcPoints, outcome, type Score } from '@/lib/scoring';
+import type { PickSide, PickType } from '@/lib/saas/sports';
 
 /**
  * Núcleo PURO de la puntuación del SaaS. Sin DB, sin prisma, sin red — por eso
@@ -133,6 +134,234 @@ export function describeRules(rules: SaasScoringRules): string[] {
     lines.push(`${rules.pointsDrawBonus} pts extra por clavar un empate`);
   }
   return lines;
+}
+
+// -----------------------------------------------------------------
+// Pick'em y survivor
+// -----------------------------------------------------------------
+
+/**
+ * Cómo puntúa una competición, incluido QUÉ se pronostica. Las reglas de
+ * marcador solo aplican a SCORE; pick'em usa pointsWinner (o la confianza) y
+ * survivor cuenta jornadas superadas.
+ */
+export interface CompetitionScoring extends SaasScoringRules {
+  pickType: PickType;
+  useConfidence: boolean;
+}
+
+/** Lo que un jugador guardó para un partido, sea cual sea el tipo de juego. */
+export interface EntryPick {
+  homeScore: number | null;
+  awayScore: number | null;
+  pick: PickSide | null;
+  confidence: number | null;
+}
+
+export function scoringOf(
+  competition: Pick<
+    SaasCompetition,
+    | 'pointsExact'
+    | 'pointsWinner'
+    | 'pointsGoalDiff'
+    | 'pointsTeamScore'
+    | 'pointsDrawBonus'
+    | 'pickType'
+    | 'useConfidence'
+  >,
+): CompetitionScoring {
+  return {
+    ...rulesOf(competition),
+    pickType: competition.pickType,
+    useConfidence: competition.useConfidence,
+  };
+}
+
+/** Quién ganó el partido, en el mismo vocabulario que el pick. */
+export function sideOf(actual: Score): PickSide {
+  return outcome(actual);
+}
+
+/**
+ * Puntos de un pronóstico, sea marcador, pick'em o survivor. Puro.
+ *
+ *  - SCORE: la fórmula de siempre (calcSaasPoints). Un pick sin marcador no
+ *    puntúa.
+ *  - WINNER: aciertas el ganador → pointsWinner, o tus puntos de confianza si
+ *    la competición los usa. Un empate en un deporte sin empates (NFL) no lo
+ *    acierta nadie.
+ *  - SURVIVOR: 1 si tu equipo gana (sigues vivo), 0 si pierde o empata.
+ */
+export function calcEntryPoints(
+  entry: EntryPick,
+  actual: Score,
+  scoring: CompetitionScoring,
+): number {
+  if (!Number.isFinite(actual.homeScore) || !Number.isFinite(actual.awayScore)) return 0;
+
+  if (scoring.pickType === 'SCORE') {
+    if (entry.homeScore === null || entry.awayScore === null) return 0;
+    return calcSaasPoints(
+      { homeScore: entry.homeScore, awayScore: entry.awayScore },
+      actual,
+      scoring,
+    );
+  }
+
+  if (!entry.pick || entry.pick !== sideOf(actual)) return 0;
+
+  if (scoring.pickType === 'SURVIVOR') return entry.pick === 'DRAW' ? 0 : 1;
+
+  if (scoring.useConfidence) return Math.max(0, entry.confidence ?? 0);
+  return scoring.pointsWinner;
+}
+
+/** Reglas en lenguaje llano para cualquier tipo de juego. */
+export function describeScoring(scoring: CompetitionScoring): string[] {
+  if (scoring.pickType === 'SURVIVOR') {
+    return [
+      'Cada jornada eliges UN equipo que crees que va a ganar',
+      'No puedes repetir equipo en toda la temporada',
+      'Si tu equipo pierde o empata, o no eliges a tiempo, quedas eliminado',
+      'Gana quien sobreviva más jornadas',
+    ];
+  }
+  if (scoring.pickType === 'WINNER') {
+    if (scoring.useConfidence) {
+      return [
+        'Eliges el ganador de cada partido',
+        'En cada jornada repartes puntos de confianza: 1 al pick que menos te fías, el máximo al que más',
+        'Cada acierto suma sus puntos de confianza',
+      ];
+    }
+    return [
+      'Eliges el ganador de cada partido',
+      `${scoring.pointsWinner} pt${scoring.pointsWinner === 1 ? '' : 's'} por cada acierto`,
+    ];
+  }
+  return describeRules(scoring);
+}
+
+export interface SurvivorRound {
+  round: string;
+  /** Cierre del ÚLTIMO partido de la jornada: hasta entonces se puede elegir. */
+  lastLock: Date;
+  /** Cierre del primer partido: desde aquí la jornada cuenta como empezada. */
+  firstLock: Date;
+  fixtureIds: string[];
+}
+
+export interface SurvivorStatus {
+  alive: boolean;
+  /** Jornadas superadas. */
+  survived: number;
+  /** Jornada en la que cayó, si cayó. */
+  eliminatedIn: string | null;
+}
+
+/**
+ * Estado de un jugador en un survivor. Puro.
+ *
+ * Recorre las jornadas en orden. Solo cuentan las que empiezan después de
+ * `since` (alta de la competición o del jugador): no se elimina a nadie por
+ * jornadas que no pudo jugar. Cae quien falla su pick o quien deja cerrar una
+ * jornada entera sin elegir. Un pick aún sin puntuar no elimina.
+ */
+export function survivorStatus(
+  rounds: SurvivorRound[],
+  entries: Array<{ fixtureId: string; points: number | null }>,
+  since: Date,
+  now: Date,
+): SurvivorStatus {
+  const byFixture = new Map(entries.map((e) => [e.fixtureId, e]));
+  const ordered = [...rounds].sort((a, b) => a.firstLock.getTime() - b.firstLock.getTime());
+  let survived = 0;
+
+  for (const r of ordered) {
+    const entry = r.fixtureIds.map((id) => byFixture.get(id)).find((e) => e !== undefined);
+    // Jornada ya empezada al apuntarse: solo cuenta si aun así eligió en ella
+    // (quedaban partidos abiertos). Si no eligió, no se le puede penalizar.
+    if (r.firstLock.getTime() < since.getTime() && !entry) continue;
+    if (!entry) {
+      if (r.lastLock.getTime() <= now.getTime()) {
+        return { alive: false, survived, eliminatedIn: r.round };
+      }
+      continue;
+    }
+    if (entry.points === null) continue;
+    if (entry.points <= 0) return { alive: false, survived, eliminatedIn: r.round };
+    survived++;
+  }
+  return { alive: true, survived, eliminatedIn: null };
+}
+
+/** Agrupa partidos en jornadas de survivor/confianza. Puro. */
+export function roundsOf(
+  fixtures: Array<{ id: string; round: string | null; kickoff: Date }>,
+  lockOffsetMin: number,
+): SurvivorRound[] {
+  const map = new Map<string, SurvivorRound>();
+  for (const f of fixtures) {
+    const key = roundKey(f.round);
+    const lock = lockTimeFor(f.kickoff, lockOffsetMin);
+    const r = map.get(key);
+    if (!r) {
+      map.set(key, { round: key, firstLock: lock, lastLock: lock, fixtureIds: [f.id] });
+      continue;
+    }
+    r.fixtureIds.push(f.id);
+    if (lock < r.firstLock) r.firstLock = lock;
+    if (lock > r.lastLock) r.lastLock = lock;
+  }
+  return [...map.values()];
+}
+
+/** Qué lado eligió un pronóstico: el pick, o el 1X2 que implica su marcador. */
+export function entrySide(entry: {
+  homeScore: number | null;
+  awayScore: number | null;
+  pick?: PickSide | null;
+}): PickSide | null {
+  if (entry.pick) return entry.pick;
+  if (entry.homeScore === null || entry.awayScore === null) return null;
+  return outcome({ homeScore: entry.homeScore, awayScore: entry.awayScore });
+}
+
+/** Pronóstico en texto corto: "2–1", "Gana Bills", "Empate", "Gana Bills · 7". */
+export function entryLabel(
+  entry: {
+    homeScore: number | null;
+    awayScore: number | null;
+    pick?: PickSide | null;
+    confidence?: number | null;
+  },
+  home: string,
+  away: string,
+): string {
+  if (entry.pick) {
+    const base =
+      entry.pick === 'DRAW' ? 'Empate' : `Gana ${entry.pick === 'HOME' ? home : away}`;
+    return entry.confidence ? `${base} · ${entry.confidence}` : base;
+  }
+  if (entry.homeScore === null || entry.awayScore === null) return '–';
+  return `${entry.homeScore}–${entry.awayScore}`;
+}
+
+/** Porcentajes 1X2 de una lista de pronósticos. */
+export function trendOf(
+  entries: Array<{ homeScore: number | null; awayScore: number | null; pick?: PickSide | null }>,
+): { home: number; draw: number; away: number; total: number } {
+  const sides = entries.map(entrySide).filter((s): s is PickSide => s !== null);
+  const total = sides.length;
+  const pct = (n: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
+  const home = sides.filter((s) => s === 'HOME').length;
+  const draw = sides.filter((s) => s === 'DRAW').length;
+  return { home: pct(home), draw: pct(draw), away: pct(total - home - draw), total };
+}
+
+/** Nombre de jornada normalizado (los partidos sin jornada van juntos). */
+export function roundKey(round: string | null): string {
+  return round?.trim() || 'Sin jornada';
 }
 
 /** Momento en que se cierran los pronósticos de un partido. Puro. */

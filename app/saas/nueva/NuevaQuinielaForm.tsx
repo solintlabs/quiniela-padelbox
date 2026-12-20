@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-
-interface League {
-  slug: string;
-  name: string;
-  abbreviation: string | null;
-}
+import {
+  CompetitionPicker,
+  INITIAL_CHOICE,
+  choiceIsReady,
+  choiceToBody,
+  type CompetitionChoice,
+} from '../CompetitionPicker';
 
 type Step = 1 | 2 | 3;
 
@@ -56,12 +57,8 @@ export function NuevaQuinielaForm() {
     }
   }
 
-  // Paso 2 — competición
-  const [mode, setMode] = useState<'ESPN' | 'MANUAL'>('ESPN');
-  const [query, setQuery] = useState('');
-  const [leagues, setLeagues] = useState<League[]>([]);
-  const [league, setLeague] = useState<League | null>(null);
-  const [competitionName, setCompetitionName] = useState('');
+  // Paso 2 — competición: deporte, liga y cómo se juega
+  const [choice, setChoice] = useState<CompetitionChoice>(INITIAL_CHOICE);
 
   // Paso 3 — puntos
   const [pointsExact, setPointsExact] = useState(3);
@@ -74,21 +71,6 @@ export function NuevaQuinielaForm() {
   // en el alta porque es cuando el organizador los tiene en la cabeza.
   const [entryFee, setEntryFee] = useState('');
   const [prizesText, setPrizesText] = useState('');
-
-  async function searchLeagues(q: string) {
-    setQuery(q);
-    if (q.trim().length < 2) {
-      setLeagues([]);
-      return;
-    }
-    try {
-      const res = await fetch(`/api/saas/leagues?q=${encodeURIComponent(q)}`);
-      const body = await res.json();
-      setLeagues(body.leagues ?? []);
-    } catch {
-      setLeagues([]);
-    }
-  }
 
   async function submit() {
     setBusy(true);
@@ -113,9 +95,7 @@ export function NuevaQuinielaForm() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          name: competitionName || league?.name || 'Mi competición',
-          provider: mode,
-          espnSlug: mode === 'ESPN' ? league?.slug : undefined,
+          ...choiceToBody(choice),
           pointsExact,
           pointsWinner,
           pointsGoalDiff,
@@ -156,8 +136,8 @@ export function NuevaQuinielaForm() {
     step === 1
       ? name.trim().length >= 2
       : step === 2
-        ? mode === 'MANUAL' || league !== null
-        : pointsExact >= pointsWinner;
+        ? choiceIsReady(choice)
+        : choice.pickType !== 'SCORE' || pointsExact >= pointsWinner;
 
   return (
     <div className="space-y-6">
@@ -244,67 +224,8 @@ export function NuevaQuinielaForm() {
       )}
 
       {step === 2 && (
-        <section className="space-y-4">
-          <div className="grid grid-cols-2 gap-2">
-            <ModeCard
-              active={mode === 'ESPN'}
-              onClick={() => setMode('ESPN')}
-              title="Del catálogo"
-              detail="221 ligas. Los resultados se actualizan solos."
-            />
-            <ModeCard
-              active={mode === 'MANUAL'}
-              onClick={() => setMode('MANUAL')}
-              title="A mano"
-              detail="Tu liga del barrio. Tú pones los partidos y resultados."
-            />
-          </div>
-
-          {mode === 'ESPN' ? (
-            <>
-              <Field label="Busca tu liga">
-                <Input
-                  value={query}
-                  onChange={(e) => searchLeagues(e.target.value)}
-                  placeholder="LaLiga, Premier, Libertadores…"
-                />
-              </Field>
-              {leagues.length > 0 && (
-                <ul className="max-h-64 overflow-y-auto rounded-lg border border-line divide-y divide-line">
-                  {leagues.map((l) => (
-                    <li key={l.slug}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLeague(l);
-                          setCompetitionName(l.name);
-                        }}
-                        className={
-                          'w-full text-left px-3 py-2.5 text-sm hover:bg-bg-elev transition-colors ' +
-                          (league?.slug === l.slug ? 'bg-accent/10 text-accent font-semibold' : '')
-                        }
-                      >
-                        {l.name}
-                        <span className="text-muted font-mono text-xs ml-2">{l.slug}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {league && (
-                <p className="text-sm text-accent">Elegida: {league.name}</p>
-              )}
-            </>
-          ) : (
-            <Field label="¿Cómo se llama tu competición?">
-              <Input
-                value={competitionName}
-                onChange={(e) => setCompetitionName(e.target.value)}
-                placeholder="Liga del barrio 2026"
-                maxLength={80}
-              />
-            </Field>
-          )}
+        <section>
+          <CompetitionPicker value={choice} onChange={setChoice} />
         </section>
       )}
 
@@ -313,6 +234,23 @@ export function NuevaQuinielaForm() {
           <p className="text-sm text-muted">
             Puedes cambiarlo cuando quieras desde tu panel.
           </p>
+          {choice.pickType === 'SURVIVOR' && (
+            <p className="text-sm rounded-lg border border-line p-3">
+              En survivor no hay puntos que ajustar: cada jornada superada cuenta una y gana quien
+              aguante más.
+            </p>
+          )}
+          {choice.pickType === 'WINNER' && choice.useConfidence && (
+            <p className="text-sm rounded-lg border border-line p-3">
+              Con confianza, cada acierto vale los puntos que el jugador le asignó (de 1 al número
+              de partidos de la jornada).
+            </p>
+          )}
+          {choice.pickType === 'WINNER' && !choice.useConfidence && (
+            <PointRow label="Por cada acierto" value={pointsWinner} onChange={setPointsWinner} />
+          )}
+          {choice.pickType === 'SCORE' && (
+          <>
           <PointRow label="Marcador exacto" value={pointsExact} onChange={setPointsExact} />
           <PointRow label="Acertar el ganador" value={pointsWinner} onChange={setPointsWinner} />
           <PointRow
@@ -336,6 +274,8 @@ export function NuevaQuinielaForm() {
             <p className="text-sm text-danger">
               El marcador exacto no puede valer menos que acertar el ganador.
             </p>
+          )}
+          </>
           )}
 
           <div className="pt-4 border-t border-line space-y-3">
@@ -426,32 +366,6 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <label className="text-xs uppercase tracking-[0.18em] text-muted">{label}</label>
       {children}
     </div>
-  );
-}
-
-function ModeCard({
-  active,
-  onClick,
-  title,
-  detail,
-}: {
-  active: boolean;
-  onClick: () => void;
-  title: string;
-  detail: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={
-        'text-left rounded-xl border p-4 transition-colors ' +
-        (active ? 'border-accent bg-accent/5' : 'border-line hover:bg-bg-elev')
-      }
-    >
-      <p className="font-semibold text-sm">{title}</p>
-      <p className="text-xs text-muted mt-1">{detail}</p>
-    </button>
   );
 }
 

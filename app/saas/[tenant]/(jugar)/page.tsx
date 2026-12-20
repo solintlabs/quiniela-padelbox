@@ -3,6 +3,7 @@ import {
   loadTenantPlayer,
   loadActiveCompetition,
   loadFixtureVMs,
+  loadGameInfo,
   loadRanking,
   loadChampionData,
 } from '@/lib/saas/playerView';
@@ -15,23 +16,24 @@ export const dynamic = 'force-dynamic';
 
 /** Inicio del jugador: podio, tu campeón y los próximos partidos. */
 export default async function InicioPage({ params }: { params: { tenant: string } }) {
-  const { tenant, membershipId, isAdmin, hasPaid, canPredict } = await loadTenantPlayer(
+  const { tenant, membershipId, memberSince, isAdmin, canPredict } = await loadTenantPlayer(
     params.tenant,
   );
   const competition = await loadActiveCompetition(tenant.id);
   if (!competition) return <NoCompetition slug={tenant.slug} isAdmin={isAdmin} />;
 
-  const [fixtures, ranking, champ] = await Promise.all([
+  const [fixtures, ranking, champ, game] = await Promise.all([
     loadFixtureVMs(tenant.id, competition, membershipId, 5),
     loadRanking(tenant.id, competition.id),
     loadChampionData(competition, membershipId),
+    loadGameInfo(competition, membershipId, memberSince),
   ]);
 
   const mine = ranking.find((r) => r.membershipId === membershipId);
 
   return (
     <div className="space-y-6">
-      {!hasPaid && <PendingBanner entryFee={tenant.entryFee} />}
+      {!canPredict && <PendingBanner entryFee={tenant.entryFee} />}
 
       {ranking.length > 0 && (
         <TenantPodium
@@ -72,7 +74,7 @@ export default async function InicioPage({ params }: { params: { tenant: string 
             Ver todos →
           </Link>
         </div>
-        <TenantFixtures slug={tenant.slug} canPredict={canPredict} fixtures={fixtures} />
+        <TenantFixtures slug={tenant.slug} canPredict={canPredict} fixtures={fixtures} game={game} />
       </section>
     </div>
   );
