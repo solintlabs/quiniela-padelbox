@@ -22,7 +22,7 @@ export async function POST(
 
   const competition = await prisma.saasCompetition.findFirst({
     where: { id: params.competitionId, tenantId: ctx.tenant.id },
-    select: { id: true, lockOffsetMin: true, provider: true },
+    select: { id: true, lockOffsetMin: true, provider: true, sport: true },
   });
   if (!competition) {
     return Response.json({ error: 'Competición no encontrada.' }, { status: 404 });
@@ -32,7 +32,10 @@ export async function POST(
   if (competition.provider === 'ESPN') {
     // Ventana amplia: el organizador pulsa esto justamente cuando NO ve
     // partidos (liga en descanso, calendario recién publicado).
-    imported = await importCompetitionFixtures(competition.id, initialImportWindow(new Date()));
+    imported = await importCompetitionFixtures(
+      competition.id,
+      initialImportWindow(new Date(), competition.sport),
+    );
   }
   const locked = await lockDueFixtures(competition);
   const { entriesScored } = await scoreCompetition(competition.id);

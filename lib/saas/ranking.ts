@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { publicDisplayName } from '@/lib/display';
 import { entryScope } from '@/lib/saas/scope';
+import { roundsOf, survivorStatus } from '@/lib/saas/scoring-core';
 
 /**
  * Ranking por competición.
@@ -26,7 +27,19 @@ export interface SaasRankingRow {
   points: number;
   position: number;
   champion: ChampionInfo | null;
+  /** Solo survivor: sigue vivo. null en los demás juegos. */
+  alive: boolean | null;
+  /** Solo survivor: jornada en la que cayó. */
+  eliminatedIn: string | null;
 }
+
+/**
+ * Qué cuenta la columna "exact":
+ *  - score: marcadores exactos (como siempre);
+ *  - hits: aciertos (pick'em: cualquier pick con puntos);
+ *  - survivor: jornadas superadas; además, los vivos van siempre delante.
+ */
+export type RankingMode = 'score' | 'hits' | 'survivor';
 
 interface RankingInput {
   membershipId: string;
@@ -37,6 +50,7 @@ interface RankingInput {
   /** Puntos de bonus (p. ej. acertar el campeón). Suma a los puntos, no cuenta como jugado ni exacto. */
   bonus: number;
   champion: ChampionInfo | null;
+  survivor?: { alive: boolean; eliminatedIn: string | null };
 }
 
 /**
@@ -57,8 +71,11 @@ export function rankRows(
    * pointsExact o pointsExact + pointsDrawBonus.
    */
   exactValues: readonly number[],
+  mode: RankingMode = 'score',
 ): SaasRankingRow[] {
   const exactSet = new Set(exactValues);
+  const isHit = (points: number | null) =>
+    points !== null && (mode === 'score' ? exactSet.has(points) : points > 0);
   const rows = input.map((row) => {
     const scored = row.entries.filter((e) => e.points !== null);
     return {
@@ -67,13 +84,17 @@ export function rankRows(
       displayName: row.displayName,
       joinedAt: row.joinedAt,
       played: scored.length,
-      exact: scored.filter((e) => e.points !== null && exactSet.has(e.points)).length,
+      exact: scored.filter((e) => isHit(e.points)).length,
       points: scored.reduce((acc, e) => acc + (e.points ?? 0), 0) + row.bonus,
       champion: row.champion,
+      alive: mode === 'survivor' ? (row.survivor?.alive ?? true) : null,
+      eliminatedIn: mode === 'survivor' ? (row.survivor?.eliminatedIn ?? null) : null,
     };
   });
 
   rows.sort((a, b) => {
+    // Survivor: los que siguen vivos, siempre por delante de los eliminados.
+    if (a.alive !== b.alive && a.alive !== null && b.alive !== null) return a.alive ? -1 : 1;
     if (b.points !== a.points) return b.points - a.points;
     if (b.exact !== a.exact) return b.exact - a.exact;
     return a.joinedAt.getTime() - b.joinedAt.getTime();
@@ -82,7 +103,7 @@ export function rankRows(
   let lastPosition = 0;
   let lastKey = '';
   return rows.map((row, index) => {
-    const key = `${row.points}|${row.exact}`;
+    const key = `${row.alive}|${row.points}|${row.exact}`;
     const position = key === lastKey ? lastPosition : index + 1;
     lastPosition = position;
     lastKey = key;
@@ -111,6 +132,9 @@ export async function computeCompetitionRanking(
       pointsDrawBonus: true,
       pointsBonus: true,
       championWinnerTeamId: true,
+      pickType: true,
+      lockOffsetMin: true,
+      createdAt: true,
     },
   });
   if (!competition) return [];
@@ -127,7 +151,7 @@ export async function computeCompetitionRanking(
     }),
     prisma.saasEntry.findMany({
       where: entryScope(tenantId, { fixture: { competitionId } }),
-      select: { membershipId: true, points: true },
+      select: { membershipId: true, points: true, fixtureId: true },
     }),
     prisma.saasChampionPick.findMany({
       where: { competitionId },
@@ -136,12 +160,26 @@ export async function computeCompetitionRanking(
   ]);
   if (memberships.length === 0) return [];
 
-  const byMembership = new Map<string, Array<{ points: number | null }>>();
+  const byMembership = new Map<string, Array<{ points: number | null; fixtureId: string }>>();
   for (const entry of entries) {
     const list = byMembership.get(entry.membershipId) ?? [];
-    list.push({ points: entry.points });
+    list.push({ points: entry.points, fixtureId: entry.fixtureId });
     byMembership.set(entry.membershipId, list);
   }
+
+  const mode: RankingMode =
+    competition.pickType === 'SURVIVOR' ? 'survivor' : competition.pickType === 'WINNER' ? 'hits' : 'score';
+  const rounds =
+    mode === 'survivor'
+      ? roundsOf(
+          await prisma.saasFixture.findMany({
+            where: { competitionId },
+            select: { id: true, round: true, kickoff: true },
+          }),
+          competition.lockOffsetMin,
+        )
+      : [];
+  const now = new Date();
 
   const pickByMembership = new Map(picks.map((p) => [p.membershipId, p]));
   const winner = competition.championWinnerTeamId;
@@ -171,8 +209,18 @@ export async function computeCompetitionRanking(
         entries: byMembership.get(m.id) ?? [],
         bonus: correct ? competition.pointsBonus : 0,
         champion: pick ? { name: pick.team.name, logoUrl: pick.team.logoUrl, correct } : null,
+        survivor:
+          mode === 'survivor'
+            ? survivorStatus(
+                rounds,
+                byMembership.get(m.id) ?? [],
+                m.createdAt > competition.createdAt ? m.createdAt : competition.createdAt,
+                now,
+              )
+            : undefined,
       };
     }),
     exactValues,
+    mode,
   );
 }

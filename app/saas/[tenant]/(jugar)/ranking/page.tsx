@@ -28,7 +28,8 @@ export default async function RankingPage({ params }: { params: { tenant: string
                 href={`/saas/${tenant.slug}/jugador/${row.membershipId}`}
                 className={
                   'flex items-center gap-3 px-4 py-2.5 hover:bg-bg transition-colors ' +
-                  (row.membershipId === membershipId ? 'bg-accent/5' : '')
+                  (row.membershipId === membershipId ? 'bg-accent/5' : '') +
+                  (row.alive === false ? ' opacity-60' : '')
                 }
               >
                 <span className="w-7 text-sm text-muted tabular-nums">{row.position}</span>
@@ -47,7 +48,15 @@ export default async function RankingPage({ params }: { params: { tenant: string
                   )}
                   <span className="truncate">{row.displayName || 'Jugador'}</span>
                 </span>
-                <span className="text-xs text-muted tabular-nums">{row.exact} exactos</span>
+                <span className="text-xs text-muted tabular-nums">
+                  {row.alive === false
+                    ? `fuera · ${row.eliminatedIn ?? ''}`
+                    : competition.pickType === 'SCORE'
+                      ? `${row.exact} exactos`
+                      : competition.pickType === 'SURVIVOR'
+                        ? 'vivo'
+                        : `${row.exact} aciertos`}
+                </span>
                 <span className="font-display tabular-nums w-12 text-right">{row.points}</span>
               </Link>
             </li>

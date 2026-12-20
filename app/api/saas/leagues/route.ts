@@ -1,6 +1,13 @@
 import { requireUserApi } from '@/lib/permissions';
 import { requireSaasEnabled } from '@/lib/saas/flags';
-import { listLeagues, filterLeagues } from '@/lib/saas/providers/espn';
+import {
+  catalogIsFallback,
+  curatedLeaguesFor,
+  filterLeagues,
+  listLeagues,
+  popularLeagues,
+} from '@/lib/saas/providers/espn';
+import { isSportId } from '@/lib/saas/sports';
 
 /**
  * GET /api/saas/leagues?q=liga — catálogo de ligas de ESPN para el wizard.
@@ -19,14 +26,31 @@ export async function GET(req: Request): Promise<Response> {
   const user = await requireUserApi(req);
   if (user instanceof Response) return user;
 
-  const query = new URL(req.url).searchParams.get('q') ?? '';
+  const params = new URL(req.url).searchParams;
+  const query = params.get('q') ?? '';
+  const sportParam = params.get('sport');
+  const sport = isSportId(sportParam) ? sportParam : 'soccer';
+
+  // NFL, NBA…: lista corta y fija, sin depender de ESPN.
+  if (sport !== 'soccer') {
+    const matches = filterLeagues(curatedLeaguesFor(sport), query);
+    return Response.json({ total: matches.length, leagues: matches, popular: true });
+  }
 
   try {
     const all = await listLeagues();
-    const matches = filterLeagues(all, query);
+    // Sin texto: las ligas más buscadas, para no enseñar un buscador vacío.
+    const matches = query.trim() ? filterLeagues(all, query) : popularLeagues(all);
     return Response.json({
       total: matches.length,
       leagues: matches.slice(0, MAX_RESULTS),
+      popular: !query.trim(),
+      ...(catalogIsFallback()
+        ? {
+            warning:
+              'El catálogo completo no responde ahora mismo: te enseñamos las ligas principales. Si no está la tuya, prueba en unos minutos o créala a mano.',
+          }
+        : {}),
     });
   } catch (e) {
     console.error('[saas/leagues] ESPN no responde:', e);
