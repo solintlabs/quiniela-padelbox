@@ -404,7 +404,6 @@ export function normalizeEvent(
     seasonType: event.season?.type ?? null,
     note: competition?.notes?.[0]?.headline ?? null,
   };
-  if (skipEvent(sport, slug, hints)) return null;
   const competitors = competition?.competitors ?? [];
   const homeRaw = competitors.find((c) => c.homeAway === 'home') ?? competitors[0];
   const awayRaw = competitors.find((c) => c.homeAway === 'away') ?? competitors[1];
@@ -412,6 +411,9 @@ export function normalizeEvent(
   const home = toTeamRef(homeRaw?.team);
   const away = toTeamRef(awayRaw?.team);
   if (!home || !away) return null;
+  if (skipEvent(sport, slug, [homeRaw?.team?.abbreviation ?? '', awayRaw?.team?.abbreviation ?? '', home.name, away.name])) {
+    return null;
+  }
 
   const status = mapEspnStatus(event.status?.type?.name, event.status?.type?.state);
   // Antes del pitido inicial no hay marcador: un 0-0 falso confundiría al

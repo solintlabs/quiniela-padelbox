@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
 
 /** Inicio del jugador: podio, tu campeón y los próximos partidos. */
 export default async function InicioPage({ params }: { params: { tenant: string } }) {
-  const { tenant, membershipId, memberSince, isAdmin, hasPaid, canPredict } = await loadTenantPlayer(
+  const { tenant, membershipId, memberSince, isAdmin, canPredict } = await loadTenantPlayer(
     params.tenant,
   );
   const competition = await loadActiveCompetition(tenant.id);
@@ -33,7 +33,7 @@ export default async function InicioPage({ params }: { params: { tenant: string 
 
   return (
     <div className="space-y-6">
-      {!hasPaid && <PendingBanner entryFee={tenant.entryFee} />}
+      {!canPredict && <PendingBanner entryFee={tenant.entryFee} />}
 
       {ranking.length > 0 && (
         <TenantPodium

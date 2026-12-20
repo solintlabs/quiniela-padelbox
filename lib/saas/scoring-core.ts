@@ -278,8 +278,10 @@ export function survivorStatus(
   let survived = 0;
 
   for (const r of ordered) {
-    if (r.firstLock.getTime() < since.getTime()) continue;
     const entry = r.fixtureIds.map((id) => byFixture.get(id)).find((e) => e !== undefined);
+    // Jornada ya empezada al apuntarse: solo cuenta si aun así eligió en ella
+    // (quedaban partidos abiertos). Si no eligió, no se le puede penalizar.
+    if (r.firstLock.getTime() < since.getTime() && !entry) continue;
     if (!entry) {
       if (r.lastLock.getTime() <= now.getTime()) {
         return { alive: false, survived, eliminatedIn: r.round };
