@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { loadTenantPlayer } from '@/lib/saas/playerView';
-import { lockTimeFor } from '@/lib/saas/scoring';
+import { entryLabel, lockTimeFor, trendOf } from '@/lib/saas/scoring';
 import { publicDisplayName } from '@/lib/display';
 import { formatDateTime } from '@/lib/format';
 
@@ -45,6 +45,8 @@ export default async function FixtureDetailPage({
           id: true,
           homeScore: true,
           awayScore: true,
+          pick: true,
+          confidence: true,
           points: true,
           membershipId: true,
           membership: { select: { userId: true, displayName: true } },
@@ -56,6 +58,8 @@ export default async function FixtureDetailPage({
           id: true,
           homeScore: true,
           awayScore: true,
+          pick: true,
+          confidence: true,
           points: true,
           membershipId: true,
           membership: { select: { userId: true, displayName: true } },
@@ -78,8 +82,8 @@ export default async function FixtureDetailPage({
         name:
           e.membership.displayName ||
           (u ? publicDisplayName({ name: u.name, email: u.email }) : 'Jugador'),
-        home: e.homeScore,
-        away: e.awayScore,
+        label: entryLabel(e, fixture.homeTeam.name, fixture.awayTeam.name),
+        side: { homeScore: e.homeScore, awayScore: e.awayScore, pick: e.pick },
         points: e.points,
       };
     })
@@ -89,19 +93,17 @@ export default async function FixtureDetailPage({
   // el organizador activó showTrendPreClose (y con ≥3 pronósticos), contando
   // TODOS los pronósticos pero sin revelar ningún marcador individual.
   const trendSource = closed
-    ? rows.map((r) => ({ home: r.home, away: r.away }))
+    ? rows.map((r) => r.side)
     : fixture.competition.showTrendPreClose
       ? await prisma.saasEntry.findMany({
           where: { fixtureId: fixture.id, membership: { tenantId: tenant.id } },
-          select: { homeScore: true, awayScore: true },
-        }).then((es) => es.map((e) => ({ home: e.homeScore, away: e.awayScore })))
+          select: { homeScore: true, awayScore: true, pick: true },
+        })
       : [];
-  const total = trendSource.length;
-  const homeWins = trendSource.filter((r) => r.home > r.away).length;
-  const draws = trendSource.filter((r) => r.home === r.away).length;
-  const awayWins = total - homeWins - draws;
-  const pct = (n: number) => (total > 0 ? Math.round((n / total) * 100) : 0);
+  const trend = trendOf(trendSource);
+  const total = trend.total;
   const showTrend = closed ? total > 0 : total >= 3;
+  const showDraw = trend.draw > 0;
 
   return (
     <div className="space-y-5">
@@ -139,18 +141,18 @@ export default async function FixtureDetailPage({
         <section className="rounded-xl border border-line bg-bg-elev p-5">
           <h2 className="font-display text-lg mb-3">Cómo predijeron</h2>
           <div className="flex h-3 rounded-full overflow-hidden border border-line">
-            <span className="bg-accent" style={{ width: `${pct(homeWins)}%` }} />
-            <span className="bg-zinc-500" style={{ width: `${pct(draws)}%` }} />
-            <span className="bg-orange-400" style={{ width: `${pct(awayWins)}%` }} />
+            <span className="bg-accent" style={{ width: `${trend.home}%` }} />
+            <span className="bg-zinc-500" style={{ width: `${trend.draw}%` }} />
+            <span className="bg-orange-400" style={{ width: `${trend.away}%` }} />
           </div>
           <div className="flex justify-between text-xs text-muted mt-2 tabular-nums">
-            <span>Gana {fixture.homeTeam.name}: {pct(homeWins)}%</span>
-            <span>Empate: {pct(draws)}%</span>
-            <span>Gana {fixture.awayTeam.name}: {pct(awayWins)}%</span>
+            <span>Gana {fixture.homeTeam.name}: {trend.home}%</span>
+            {showDraw && <span>Empate: {trend.draw}%</span>}
+            <span>Gana {fixture.awayTeam.name}: {trend.away}%</span>
           </div>
           {!closed && (
             <p className="text-[11px] text-muted mt-2">
-              Porcentajes en vivo sobre {total} pronósticos — los marcadores de cada jugador
+              Porcentajes en vivo sobre {total} pronósticos — los pronósticos de cada jugador
               se revelan al cierre.
             </p>
           )}
@@ -178,9 +180,7 @@ export default async function FixtureDetailPage({
                       {r.name}
                       {r.isMe && <span className="text-muted"> · tú</span>}
                     </span>
-                    <span className="tabular-nums text-sm">
-                      {r.home}–{r.away}
-                    </span>
+                    <span className="tabular-nums text-sm">{r.label}</span>
                     <span className="font-display tabular-nums w-12 text-right">
                       {r.points === null ? '–' : `+${r.points}`}
                     </span>

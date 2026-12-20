@@ -1,7 +1,8 @@
 import { prisma } from '@/lib/db';
 import { requireTenantRoleApi } from '@/lib/saas/permissions';
 import { competitionScope, fixtureScope } from '@/lib/saas/scope';
-import { describeRules, rulesOf, lockTimeFor } from '@/lib/saas/scoring';
+import { describeScoring, scoringOf, lockTimeFor, roundKey } from '@/lib/saas/scoring';
+import { sportInfo } from '@/lib/saas/sports';
 import { computeCompetitionRanking } from '@/lib/saas/ranking';
 import { hasAtLeastRole } from '@/lib/saas/roles';
 
@@ -75,7 +76,14 @@ export async function GET(
     // TODOS los partidos de la competición (con tope de cordura): la app
     // filtra por jugar / resultados / jornada en el cliente, como PADELBOX.
     prisma.saasFixture.findMany({
-      where: fixtureScope(tenant.id, { competitionId: competition.id }),
+      where: fixtureScope(tenant.id, {
+        competitionId: competition.id,
+        // NBA, NHL, MLB… tienen cientos de partidos: se manda solo lo reciente
+        // y lo que viene. En fútbol, la competición entera como siempre.
+        ...(competition.sport !== 'soccer'
+          ? { kickoff: { gte: new Date(now.getTime() - 10 * 86_400_000) } }
+          : {}),
+      }),
       orderBy: { kickoff: 'asc' },
       take: 250,
       include: { homeTeam: true, awayTeam: true },
@@ -99,7 +107,14 @@ export async function GET(
 
   const myEntries = await prisma.saasEntry.findMany({
     where: { membershipId: membership.id, fixtureId: { in: fixtures.map((f) => f.id) } },
-    select: { fixtureId: true, homeScore: true, awayScore: true, points: true },
+    select: {
+      fixtureId: true,
+      homeScore: true,
+      awayScore: true,
+      pick: true,
+      confidence: true,
+      points: true,
+    },
   });
   const entryByFixture = new Map(myEntries.map((e) => [e.fixtureId, e]));
 
@@ -121,9 +136,39 @@ export async function GET(
       awayScore: f.awayScore,
       myHome: e?.homeScore ?? null,
       myAway: e?.awayScore ?? null,
+      myPick: e?.pick ?? null,
+      myConfidence: e?.confidence ?? null,
       points: e?.points ?? null,
+      homeTeamId: f.homeTeamId,
+      awayTeamId: f.awayTeamId,
     };
   });
+
+  // Pick'em con confianza y survivor juegan por jornada: tamaño de cada una
+  // (máximo de confianza) y, en survivor, qué equipos ya gastó el jugador.
+  const roundSizes: Record<string, number> = {};
+  let usedTeams: Array<{ fixtureId: string; teamId: string }> = [];
+  if (competition.pickType !== 'SCORE') {
+    const all = await prisma.saasFixture.groupBy({
+      by: ['round'],
+      where: { competitionId: competition.id },
+      _count: { _all: true },
+    });
+    for (const g of all) roundSizes[roundKey(g.round)] = g._count._all;
+  }
+  if (competition.pickType === 'SURVIVOR') {
+    const mine = await prisma.saasEntry.findMany({
+      where: { membershipId: membership.id, fixture: { competitionId: competition.id } },
+      select: { fixtureId: true, pick: true, fixture: { select: { homeTeamId: true, awayTeamId: true } } },
+    });
+    usedTeams = mine.map((m) => ({
+      fixtureId: m.fixtureId,
+      teamId: m.pick === 'HOME' ? m.fixture.homeTeamId : m.fixture.awayTeamId,
+    }));
+  }
+
+  const scoring = scoringOf(competition);
+  const meRow = ranking.find((r) => r.membershipId === membership.id);
 
   const championLocked = !!firstFixture && firstFixture.kickoff.getTime() <= now.getTime();
 
@@ -136,7 +181,23 @@ export async function GET(
       id: competition.id,
       name: competition.name,
       status: competition.status,
-      pointsSummary: describeRules(rulesOf(competition)),
+      pointsSummary: describeScoring(scoring),
+      // Multideporte: qué se pronostica y cómo. Una app antigua ignora estos
+      // campos y sigue pintando marcadores (solo pasa en competiciones SCORE).
+      sport: competition.sport,
+      pickType: competition.pickType,
+      useConfidence: competition.useConfidence,
+      allowsDraw: sportInfo(competition.sport).allowsDraw,
+      survivor:
+        competition.pickType === 'SURVIVOR'
+          ? {
+              alive: meRow?.alive ?? true,
+              eliminatedIn: meRow?.eliminatedIn ?? null,
+              survived: meRow?.points ?? 0,
+              usedTeams,
+            }
+          : null,
+      roundSizes,
       pointsBonus: competition.pointsBonus,
       // Para la pestaña Admin del móvil: controles rápidos del organizador.
       lockOffsetMin: competition.lockOffsetMin,
@@ -156,6 +217,7 @@ export async function GET(
       displayName: r.displayName || 'Jugador',
       points: r.points,
       exact: r.exact,
+      alive: r.alive,
       isMe: r.membershipId === membership.id,
       champion: r.champion,
     })),

@@ -1,12 +1,13 @@
 import { prisma } from '@/lib/db';
 import { requireTenantRolePage } from '@/lib/saas/permissions';
 import { competitionScope, fixtureScope } from '@/lib/saas/scope';
-import { lockTimeFor } from '@/lib/saas/scoring';
+import { lockTimeFor, roundKey, roundsOf, survivorStatus } from '@/lib/saas/scoring';
+import { sportInfo } from '@/lib/saas/sports';
 import { computeCompetitionRanking } from '@/lib/saas/ranking';
 import { hasAtLeastRole } from '@/lib/saas/roles';
 import { formatDateTime } from '@/lib/format';
 import type { Tenant, SaasCompetition } from '@prisma/client';
-import type { FixtureVM } from '@/app/saas/[tenant]/TenantFixtures';
+import type { FixtureVM, GameVM } from '@/app/saas/[tenant]/TenantFixtures';
 
 /**
  * Cargadores compartidos por las pantallas del jugador (inicio, partidos,
@@ -17,6 +18,7 @@ import type { FixtureVM } from '@/app/saas/[tenant]/TenantFixtures';
 export interface TenantPlayerCtx {
   tenant: Tenant;
   membershipId: string;
+  memberSince: Date;
   isAdmin: boolean;
   /** Dueño del tenant: el único que puede contratar el plan. */
   isOwner: boolean;
@@ -31,6 +33,7 @@ export async function loadTenantPlayer(slug: string): Promise<TenantPlayerCtx> {
   return {
     tenant: ctx.tenant,
     membershipId: ctx.membership.id,
+    memberSince: ctx.membership.createdAt,
     isAdmin,
     isOwner: ctx.membership.role === 'OWNER',
     hasPaid: ctx.membership.hasPaid,
@@ -67,7 +70,14 @@ export async function loadFixtureVMs(
 
   const myEntries = await prisma.saasEntry.findMany({
     where: { membershipId, fixtureId: { in: fixtures.map((f) => f.id) } },
-    select: { fixtureId: true, homeScore: true, awayScore: true, points: true },
+    select: {
+      fixtureId: true,
+      homeScore: true,
+      awayScore: true,
+      pick: true,
+      confidence: true,
+      points: true,
+    },
   });
   const entryByFixture = new Map(myEntries.map((e) => [e.fixtureId, e]));
 
@@ -89,9 +99,66 @@ export async function loadFixtureVMs(
       awayScore: f.awayScore,
       myHome: e?.homeScore ?? null,
       myAway: e?.awayScore ?? null,
+      myPick: e?.pick ?? null,
+      myConfidence: e?.confidence ?? null,
       points: e?.points ?? null,
+      homeTeamId: f.homeTeamId,
+      awayTeamId: f.awayTeamId,
     };
   });
+}
+
+/**
+ * Cómo se juega la competición, para que la lista de partidos pinte el control
+ * adecuado (marcador, elegir ganador, survivor) y sepa los límites.
+ */
+export async function loadGameInfo(
+  competition: SaasCompetition,
+  membershipId: string,
+  memberSince: Date,
+): Promise<GameVM> {
+  const base: GameVM = {
+    pickType: competition.pickType,
+    useConfidence: competition.useConfidence,
+    allowsDraw: sportInfo(competition.sport).allowsDraw,
+    roundSizes: {},
+    survivor: null,
+  };
+  if (competition.pickType === 'SCORE') return base;
+
+  const fixtures = await prisma.saasFixture.findMany({
+    where: { competitionId: competition.id },
+    select: { id: true, round: true, kickoff: true },
+  });
+  for (const f of fixtures) {
+    const k = roundKey(f.round);
+    base.roundSizes[k] = (base.roundSizes[k] ?? 0) + 1;
+  }
+  if (competition.pickType !== 'SURVIVOR') return base;
+
+  const mine = await prisma.saasEntry.findMany({
+    where: { membershipId, fixture: { competitionId: competition.id } },
+    select: {
+      fixtureId: true,
+      points: true,
+      pick: true,
+      fixture: { select: { homeTeamId: true, awayTeamId: true } },
+    },
+  });
+  const since = memberSince > competition.createdAt ? memberSince : competition.createdAt;
+  const status = survivorStatus(roundsOf(fixtures, competition.lockOffsetMin), mine, since, new Date());
+  return {
+    ...base,
+    survivor: {
+      alive: status.alive,
+      eliminatedIn: status.eliminatedIn,
+      survived: status.survived,
+      usedTeams: mine.map((e) => ({
+        fixtureId: e.fixtureId,
+        teamId: e.pick === 'HOME' ? e.fixture.homeTeamId : e.fixture.awayTeamId,
+      })),
+    },
+  };
 }
 
 /** Clasificación completa de la competición. */
