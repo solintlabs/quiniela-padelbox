@@ -286,6 +286,27 @@ export function initialImportWindow(now: Date, sport = 'soccer'): { start: Date;
   return { start, end };
 }
 
+/** Horas tras el inicio a partir de las cuales un partido sin terminar es sospechoso. */
+export const STUCK_AFTER_HOURS = 6;
+
+/**
+ * Partidos de los últimos 3 días que empezaron hace más de STUCK_AFTER_HOURS
+ * y siguen sin terminar (ni aplazados ni con resultado manual).
+ */
+export async function countStuckFixtures(competitionId: string, now = new Date()): Promise<number> {
+  return prisma.saasFixture.count({
+    where: {
+      competitionId,
+      manualResult: false,
+      status: { in: ['SCHEDULED', 'LIVE'] },
+      kickoff: {
+        lt: new Date(now.getTime() - STUCK_AFTER_HOURS * 3_600_000),
+        gt: new Date(now.getTime() - 3 * 86_400_000),
+      },
+    },
+  });
+}
+
 export interface CronSyncResult {
   competitions: number;
   imported: Array<{ id: string; name: string; result: ImportResult }>;
@@ -315,14 +336,21 @@ export async function syncOpenCompetitions(now = new Date()): Promise<CronSyncRe
         syncWindow(now, competition.sport),
       );
       imported.push({ id: competition.id, name: competition.name, result });
-      // Una foto incompleta también cuenta: si se repite, algo ha cambiado en ESPN.
-      const consecutive = await recordSyncOutcome(competition.id, !result.partial);
-      if (result.partial) {
+      // Que la llamada "funcione" no basta: la caché de datos de Next sirve la
+      // última respuesta buena mientras revalida por detrás, así que un ESPN
+      // roto puede parecer sano. El síntoma real es un partido que debería
+      // haber terminado y sigue sin resultado.
+      const stuck = await countStuckFixtures(competition.id, now);
+      const healthy = !result.partial && stuck === 0;
+      const consecutive = await recordSyncOutcome(competition.id, healthy);
+      if (!healthy) {
         failing.push({
           id: competition.id,
           name: competition.name,
           consecutive,
-          error: 'respuesta incompleta de ESPN',
+          error: result.partial
+            ? 'respuesta incompleta de ESPN'
+            : `${stuck} partido(s) sin resultado más de ${STUCK_AFTER_HOURS} h después de empezar`,
         });
       }
     } catch (e) {

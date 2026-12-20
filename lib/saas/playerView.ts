@@ -37,8 +37,11 @@ export async function loadTenantPlayer(slug: string): Promise<TenantPlayerCtx> {
     isAdmin,
     isOwner: ctx.membership.role === 'OWNER',
     hasPaid: ctx.membership.hasPaid,
-    // El organizador siempre pronostica; el jugador cuando le confirman el pago.
-    canPredict: ctx.membership.hasPaid || isAdmin,
+    // Sin cuota la quiniela es "por diversión" y juega todo el mundo (igual que
+    // la API de la app). Con cuota, el jugador cuando le confirman el pago; el
+    // organizador siempre. Antes la web exigía el pago también sin cuota y los
+    // jugadores de quinielas gratis no podían pronosticar.
+    canPredict: !ctx.tenant.entryFee || ctx.membership.hasPaid || isAdmin,
   };
 }
 

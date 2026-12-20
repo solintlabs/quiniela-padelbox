@@ -10,7 +10,7 @@ import {
   type CompetitionScoring,
 } from '@/lib/saas/scoring-core';
 import { roundLabel, skipEvent, weekLabel, sportInfo } from '@/lib/saas/sports';
-import { backupUrlFor, scoreboardUrl } from '@/lib/saas/providers/espn';
+import { backupUrlFor, normalizeEvent, scoreboardUrl } from '@/lib/saas/providers/espn';
 import { rankRows } from '@/lib/saas/ranking';
 import { shouldAlert, FAIL_THRESHOLD, ALERT_COOLDOWN_MS } from '@/lib/saas/health';
 
@@ -100,6 +100,12 @@ describe('survivorStatus', () => {
     const s = survivorStatus(rounds, [], d('2026-09-15T00:00Z'), d('2026-09-16T00:00Z'));
     expect(s.alive).toBe(true);
   });
+
+  it('una jornada ya empezada al apuntarse cuenta si eligió en ella', () => {
+    const since = d('2026-09-11T00:00Z'); // la semana 1 ya había empezado
+    expect(survivorStatus(rounds, [{ fixtureId: 'w1b', points: 0 }], since, d('2026-09-14T00:00Z')).alive).toBe(false);
+    expect(survivorStatus(rounds, [{ fixtureId: 'w1b', points: 1 }], since, d('2026-09-14T00:00Z')).survived).toBe(1);
+  });
 });
 
 describe('textos y tendencia', () => {
@@ -126,8 +132,10 @@ describe('jornadas por deporte', () => {
     const k = new Date('2026-12-21T18:00Z');
     expect(roundLabel('football', k, { week: 15, seasonType: 2 })).toBe('Semana 15');
     expect(roundLabel('football', k, { week: 1, seasonType: 3 })).toBe('Ronda de comodines');
-    expect(roundLabel('football', k, { week: 5, seasonType: 3 })).toBe('Super Bowl');
-    expect(skipEvent('football', 'nfl', { week: 4, seasonType: 3 })).toBe(true);
+    // Calendario 2026-27 de ESPN: la Super Bowl es la semana 4 de postemporada.
+    expect(roundLabel('football', k, { week: 4, seasonType: 3 })).toBe('Super Bowl');
+    expect(skipEvent('football', 'nfl', ['AFC', 'NFC'])).toBe(true);
+    expect(skipEvent('football', 'nfl', ['Buffalo Bills', 'Chicago Bears'])).toBe(false);
   });
 
   it('NBA: semana natural, sin partir la noche del domingo', () => {
@@ -193,5 +201,28 @@ describe('alertas de ESPN', () => {
     expect(shouldAlert([{ consecutive: FAIL_THRESHOLD }], null, now)).toBe(true);
     expect(shouldAlert([{ consecutive: 9 }], new Date(now.getTime() - 60_000), now)).toBe(false);
     expect(shouldAlert([{ consecutive: 9 }], new Date(now.getTime() - ALERT_COOLDOWN_MS), now)).toBe(true);
+  });
+});
+
+describe('payloads reales de ESPN (grabados el 2026-12-20)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const nfl = require('./fixtures/espn-nfl-2026-week15.json');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const nba = require('./fixtures/espn-nba-2026-12-19.json');
+
+  it('NFL: equipos, semana y estado', () => {
+    const fixtures = nfl.events.map((e: never) => normalizeEvent(e, 'football', 'nfl'));
+    expect(fixtures.every((f: unknown) => f !== null)).toBe(true);
+    expect(fixtures[0].round).toBe('Semana 15');
+    expect(fixtures[0].home.name).toBe('Buffalo Bills');
+    expect(fixtures[0].away.name).toBe('Chicago Bears');
+    expect(fixtures[0].status).toBe('LIVE');
+  });
+
+  it('NBA: resultado final y semana natural', () => {
+    const f = normalizeEvent(nba.events[0], 'basketball', 'nba')!;
+    expect(f.status).toBe('FINISHED');
+    expect(f.homeScore).not.toBeNull();
+    expect(f.round).toMatch(/^Semana del \d+ dic$/);
   });
 });

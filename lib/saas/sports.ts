@@ -162,11 +162,15 @@ export const POPULAR_SOCCER_LEAGUES: ReadonlyArray<{ slug: string; name: string 
 // Jornadas
 // -----------------------------------------------------------------
 
+// Semanas de la postemporada NFL según el calendario de ESPN (2026-27:
+// Wild Card, Divisional, Conference, Super Bowl = 4). En temporadas antiguas
+// la 4 era la Pro Bowl y la 5 la Super Bowl: el Pro Bowl se descarta por
+// equipos (AFC/NFC), no por número de semana.
 const NFL_POSTSEASON: Record<number, string> = {
   1: 'Ronda de comodines',
   2: 'Ronda divisional',
   3: 'Finales de conferencia',
-  4: 'Pro Bowl',
+  4: 'Super Bowl',
   5: 'Super Bowl',
 };
 
@@ -216,7 +220,11 @@ export function roundLabel(sport: string, kickoff: Date, hints: RoundHints): str
   return weekLabel(kickoff);
 }
 
-/** ¿Se descarta este evento? (Pro Bowl: no es un partido entre equipos reales). */
-export function skipEvent(sport: string, slug: string, hints: RoundHints): boolean {
-  return sport === 'football' && slug === 'nfl' && hints.seasonType === 3 && hints.week === 4;
+/**
+ * ¿Se descarta este evento? El Pro Bowl (AFC contra NFC) no es un partido
+ * entre equipos de la liga: en survivor o pick'em solo confundiría.
+ */
+export function skipEvent(sport: string, slug: string, teamNames: readonly string[]): boolean {
+  if (sport !== 'football' || slug !== 'nfl') return false;
+  return teamNames.some((n) => /^(AFC|NFC)$/i.test(n.trim()));
 }
