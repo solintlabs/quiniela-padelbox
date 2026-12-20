@@ -84,18 +84,6 @@ function Ball() {
   );
 }
 
-function Stars() {
-  return (
-    <span className="rating__stars" aria-hidden="true">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <svg key={i} viewBox="0 0 24 24">
-          <path d="M12 2.5l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.9 6.1 21l1.1-6.5-4.7-4.6 6.5-.95z" />
-        </svg>
-      ))}
-    </span>
-  );
-}
-
 const AppleIcon = (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 1.6c.1 1-.3 2-1 2.7-.7.8-1.8 1.4-2.8 1.3-.1-1 .4-2 1-2.7.7-.8 1.9-1.4 2.8-1.3zM19.6 17c-.5 1.2-.8 1.7-1.4 2.7-.9 1.4-2.2 3.1-3.7 3.1-1.4 0-1.7-.9-3.6-.9-1.8 0-2.2.9-3.5.9-1.6 0-2.7-1.6-3.6-2.9C1.2 17.3.9 13.1 2.5 10.8c1-1.5 2.7-2.4 4.3-2.4 1.6 0 2.6.9 3.9.9 1.3 0 2-.9 3.9-.9 1.4 0 2.9.8 3.9 2.1-3.4 1.9-2.9 6.8 1.2 6.4z" /></svg>
 );
@@ -322,7 +310,7 @@ export default async function LandingPage() {
               <Stores />
             </div>
             <div className="rating rise">
-              <Stars /> 4,8 en las tiendas · gratis hasta 15 jugadores
+              Web, iPhone y Android · gratis hasta 15 jugadores
             </div>
             <p className="hero__enter rise">
               ¿Ya tienes cuenta? <Link href="/login">Entra a tu quiniela →</Link>
